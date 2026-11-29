@@ -87,6 +87,30 @@
             </div>
           </div>
         </div>
+
+        <!-- Backup downloads: for office / school networks whose firewall
+             blocks GitHub's file server or .exe files. -->
+        <div class="notice" data-download-alts hidden style="margin-top:16px">
+          <strong>Download blocked or not starting?</strong>
+          Some office, school and public networks block GitHub downloads or
+          <code>.exe</code> files. Try one of these copies of the same installer instead:
+          <p style="display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 10px">
+            <a class="btn btn-secondary" data-download-alt="zip" href="download.html" hidden>
+              Download as ZIP (<span data-zip-size>~2.0 MB</span>)
+            </a>
+            <a class="btn btn-secondary" data-download-alt="mirror" href="download.html" hidden>
+              Download from mirror
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Osafkhanjii/NovaFile/releases/latest">
+              GitHub release page
+            </a>
+          </p>
+          <span class="muted">
+            ZIP: right-click the downloaded file, choose <em>Extract All</em>,
+            then run <code>NovaFile-Setup-<span data-version>1.6.2</span>.exe</code>.
+            Every copy is the identical file &mdash; the SHA-256 below matches all of them.
+          </span>
+        </div>
       </div>
     </section>
 

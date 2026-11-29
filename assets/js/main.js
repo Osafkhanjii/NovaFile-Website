@@ -61,6 +61,24 @@
     });
   }
 
+  // Backup downloads (website mirror + ZIP) for networks that block the
+  // main link.  A link whose URL is not configured stays hidden.
+  var alts = { mirror: cfg.mirrorUrl, zip: cfg.zipUrl };
+  document.querySelectorAll("[data-download-alt]").forEach(function (a) {
+    var url = alts[a.getAttribute("data-download-alt")];
+    if (url) {
+      a.setAttribute("href", url);
+      a.setAttribute("download", "");
+      a.hidden = false;
+    }
+  });
+  document.querySelectorAll("[data-download-alts]").forEach(function (el) {
+    el.hidden = !(cfg.mirrorUrl || cfg.zipUrl);
+  });
+  document.querySelectorAll("[data-zip-size]").forEach(function (el) {
+    if (cfg.zipSize) el.textContent = cfg.zipSize;
+  });
+
   /* ---------- Hero screenshot ----------
    * A real screenshot appears automatically once assets/img/app-screenshot.png
    * exists; until then the clearly marked placeholder stays visible. */
