@@ -10,10 +10,14 @@
   <meta property="og:description" content="A modern file manager designed to make browsing, organizing, and navigating your files simpler.">
   <!-- Replace with an absolute URL once the site has a domain -->
   <meta property="og:image" content="assets/img/icon-256.png">
-  <meta name="theme-color" content="#0e1116">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/icon-256.png" type="image/png">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Light by default; a saved "dark" choice is applied before first paint (no flash). */
+    try { if (localStorage.getItem("nf-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -39,6 +43,12 @@
           <li class="nav-cta"><a class="btn btn-primary" href="download.html" data-download>Download</a></li>
         </ul>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle
+              aria-pressed="false" aria-label="Night mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+        <span class="theme-toggle-knob" aria-hidden="true"></span>
+      </button>
     </div>
   </header>
 
@@ -65,15 +75,12 @@
         </div>
 
         <div>
-          <!-- Screenshot: assets/js/main.js replaces the placeholder with a real
-               image automatically once you add assets/img/app-screenshot.png -->
-          <figure class="shot" data-shot-slot>
-            <div class="shot-placeholder" data-shot-placeholder>
-              <span class="ph-badge">Preview placeholder</span>
-              <p>App screenshot pending — drop a capture at assets/img/app-screenshot.png and it appears here.</p>
-            </div>
+          <figure class="hero-logo">
+            <picture>
+              <source srcset="assets/img/logo-hero.webp" type="image/webp">
+              <img src="assets/img/logo-hero.png" alt="NovaFile logo" width="640" height="640">
+            </picture>
           </figure>
-          <p class="shot-caption">The NovaFile window: tabs, address bar, and the sidebar.</p>
         </div>
       </div>
     </section>
@@ -87,38 +94,80 @@
           <p>Every feature below is in the current release — no roadmap promises.</p>
         </div>
 
-        <div class="grid">
+        <div class="grid grid-media">
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/tabs.jpg"
+                     aria-label="Opening a folder in a new tab, renaming the tab with a double-click, and cycling tabs with Ctrl+Tab">
+                <source src="assets/video/features/tabs.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">Ctrl+N · Ctrl+Tab</span>
             <h3>Folder tabs</h3>
             <p>Keep many folders open at once, reorder them, close them individually or all at once — up to 20 tabs per window.</p>
           </article>
 
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/split.jpg"
+                     aria-label="Splitting the window with Ctrl+E, opening a folder in the right pane, then Ctrl+Space to maximize and restore it">
+                <source src="assets/video/features/split.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">Ctrl+E · Ctrl+W</span>
             <h3>Split views</h3>
             <p>Divide the window into panes and work in two folders side by side. Layouts can nest, and each pane remembers its own path.</p>
           </article>
 
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/dock.jpg"
+                     aria-label="Dragging a tab onto the side of a pane, where a highlight shows it will become a split">
+                <source src="assets/video/features/dock.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">Drag a tab</span>
             <h3>Drag-and-drop docking</h3>
             <p>Drag a tab over a pane and drop zones preview exactly where it will land. Rearrange your layout without touching a menu.</p>
           </article>
 
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/search.jpg"
+                     aria-label="Typing in the search box to filter the folder, then pressing Enter to search every subfolder">
+                <source src="assets/video/features/search.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">Ctrl+F</span>
             <h3>Search &amp; navigation</h3>
             <p>Filter the current folder as you type, press Enter to scan subfolders with progress, and jump anywhere from the address bar.</p>
           </article>
 
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/shortcuts.jpg"
+                     aria-label="Finding a command in Settings and recording a new shortcut for it">
+                <source src="assets/video/features/shortcuts.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">Ctrl+,</span>
             <h3>Keyboard shortcuts</h3>
             <p>Every core action is a keystroke, and shortcuts are rebindable in Settings — with per-shortcut on/off switches.</p>
           </article>
 
           <article class="card">
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/views.jpg"
+                     aria-label="Switching between List, Tree, Details, Icons and XL icons views">
+                <source src="assets/video/features/views.mp4" type="video/mp4">
+              </video>
+            </figure>
             <span class="card-tag">F3 · Ctrl+T</span>
             <h3>Views &amp; themes</h3>
             <p>Five view modes with size zoom from 15–100%, crisp shell thumbnails, and dark or light themes.</p>
@@ -165,7 +214,7 @@
         <li><a href="about.html">About</a></li>
         <li><a href="changelog.html">Changelog</a></li>
       </ul>
-      <p class="footer-copy">&copy; <span data-year>2026</span> NovaFile. A file manager for Windows, written in C.</p>
+      <p class="footer-copy">&copy; <span data-year>2026</span> NovaFile. All rights reserved. A file manager for Windows, written in C.</p>
     </div>
   </footer>
 

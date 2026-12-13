@@ -103,6 +103,88 @@
     probe.src = "assets/img/app-screenshot.png";
   }
 
+  /* ---------- Feature demo loops ----------
+   * Each card's clip loads and plays only while it is on screen, and
+   * pauses when scrolled away. With reduced motion requested, nothing
+   * autoplays: the poster shows and the visitor gets the play controls. */
+  var demos = document.querySelectorAll("[data-feature-video]");
+  if (demos.length) {
+    var still = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || !("IntersectionObserver" in window)) {
+      demos.forEach(function (v) {
+        v.controls = true;
+        if (!still) { v.preload = "metadata"; v.autoplay = true; }
+      });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) {
+            var p = v.play();
+            if (p && p.catch) p.catch(function () { v.controls = true; });
+          } else if (!v.paused) {
+            v.pause();
+          }
+        });
+      }, { rootMargin: "120px 0px", threshold: 0.25 });
+      demos.forEach(function (v) { io.observe(v); });
+    }
+  }
+
+  /* ---------- Click a demo clip to see it larger ---------- */
+  demos.forEach(function (v) {
+    v.addEventListener("click", function () {
+      if (v.controls) return;                  // reduced motion: native controls handle clicks
+      var box = document.createElement("div");
+      box.className = "media-lightbox";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-label", (v.getAttribute("aria-label") || "Demo") + " (click or press Escape to close)");
+      box.tabIndex = -1;
+      var big = document.createElement("video");
+      big.muted = true;
+      big.loop = true;
+      big.autoplay = true;
+      big.playsInline = true;
+      big.poster = v.poster;
+      big.src = v.currentSrc || v.querySelector("source").src;
+      box.appendChild(big);
+      function close() {
+        document.removeEventListener("keydown", onKey);
+        box.remove();
+        v.focus && v.focus();
+      }
+      function onKey(e) { if (e.key === "Escape") close(); }
+      box.addEventListener("click", close);
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(box);
+      box.focus();
+    });
+  });
+
+  /* ---------- Day / night theme ----------
+   * Light is the default. The choice is remembered (localStorage) and
+   * applied before first paint by the small script in each page's head. */
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var syncTheme = function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      themeBtn.title = dark ? "Switch to day mode" : "Switch to night mode";
+      if (meta) meta.setAttribute("content", dark ? "#0e1116" : "#ffffff");
+    };
+    syncTheme();
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      else document.documentElement.removeAttribute("data-theme");
+      try { localStorage.setItem("nf-theme", dark ? "dark" : "light"); } catch (e) {}
+      syncTheme();
+    });
+  }
+
   /* ---------- Copyright year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = String(new Date().getFullYear());

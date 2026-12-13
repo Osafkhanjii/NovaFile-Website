@@ -44,8 +44,8 @@ window.NOVA_CONFIG = {
 ```
 
 Every page reads these values (version labels, download buttons).
-The hero screenshot swaps in automatically once
-`assets/img/app-screenshot.png` exists.
+The home page hero shows the NovaFile logo (`assets/img/logo-hero.*`).
+Feature pages show looping demo clips from `assets/video/features/`.
 
 ## Copyright
 
@@ -53,4 +53,4 @@ Copyright (c) 2026 NovaFile. **All rights reserved.**
 
 This repository is published for viewing only. No license is granted
 to use, copy, modify, merge, publish, distribute, sublicense, or sell
-the code, assets, or installer.
+the code, assets, or installer. See `LICENSE`.

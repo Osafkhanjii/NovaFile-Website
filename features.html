@@ -10,10 +10,14 @@
   <meta property="og:description" content="Everything NovaFile does today, from folder tabs and split panes to search, themes, and session restore.">
   <!-- Replace with an absolute URL once the site has a domain -->
   <meta property="og:image" content="assets/img/icon-256.png">
-  <meta name="theme-color" content="#0e1116">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/icon-256.png" type="image/png">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Light by default; a saved "dark" choice is applied before first paint (no flash). */
+    try { if (localStorage.getItem("nf-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -39,6 +43,12 @@
           <li class="nav-cta"><a class="btn btn-primary" href="download.html" data-download>Download</a></li>
         </ul>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle
+              aria-pressed="false" aria-label="Night mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z"/></svg>
+        <span class="theme-toggle-knob" aria-hidden="true"></span>
+      </button>
     </div>
   </header>
 
@@ -55,95 +65,230 @@
           </p>
         </div>
 
-        <div class="grid">
+        <div class="feature-list">
           <article class="card">
-            <span class="card-tag">Ctrl+N · Ctrl+Tab</span>
-            <h2>Folder tabs</h2>
-            <p>Open many folders in one window. Name a tab yourself with a double-click, reorder tabs by dragging, close one or close others from the tab menu, and cycle with Ctrl+Tab. Up to 20 tabs per window.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/tabs.jpg"
+                     aria-label="Opening a folder in a new tab, renaming the tab with a double-click, and cycling tabs with Ctrl+Tab">
+                <source src="assets/video/features/tabs.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+N · Ctrl+Tab</span>
+              <h2>Folder tabs</h2>
+              <p>Open many folders in one window. Name a tab yourself with a double-click, reorder tabs by dragging, close one or close others from the tab menu, and cycle with Ctrl+Tab. Up to 20 tabs per window.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Ctrl+E · Ctrl+W · Ctrl+Space</span>
-            <h2>Split views</h2>
-            <p>Split the window horizontally or vertically to work in two folders at once. Splits nest, each pane keeps its own history, Ctrl+W closes a pane without losing the rest of the layout, and Ctrl+Space shows one pane full size until you press it again.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/split.jpg"
+                     aria-label="Splitting the window with Ctrl+E, opening a folder in the right pane, then Ctrl+Space to maximize and restore it">
+                <source src="assets/video/features/split.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+E · Ctrl+W · Ctrl+Space</span>
+              <h2>Split views</h2>
+              <p>Split the window horizontally or vertically to work in two folders at once. Splits nest, each pane keeps its own history, Ctrl+W closes a pane without losing the rest of the layout, and Ctrl+Space shows one pane full size until you press it again.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Drag &amp; drop</span>
-            <h2>Tab docking</h2>
-            <p>Drag a tab over another pane to move it there. Drop-zone highlights show where the tab will land before you release the mouse.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/dock.jpg"
+                     aria-label="Dragging a tab onto the side of a pane, where a highlight shows it will become a split">
+                <source src="assets/video/features/dock.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Drag &amp; drop</span>
+              <h2>Tab docking</h2>
+              <p>Drag a tab over another pane to move it there. Drop-zone highlights show where the tab will land before you release the mouse.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Ctrl+F · Enter</span>
-            <h2>Search that goes deep</h2>
-            <p>Type in the search box to filter the current folder instantly with ranked matches (exact, prefix, word, substring). Press Enter to scan subfolders with progress and cancel.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/search.jpg"
+                     aria-label="Typing in the search box to filter the folder, then pressing Enter to search every subfolder">
+                <source src="assets/video/features/search.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+F · Enter</span>
+              <h2>Search that goes deep</h2>
+              <p>Type in the search box to filter the current folder instantly with ranked matches (exact, prefix, word, substring). Press Enter to scan subfolders with progress and cancel.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Address bar</span>
-            <h2>Fast navigation</h2>
-            <p>Breadcrumb segments are individually clickable, typed paths jump straight there, and Back/Forward/Up/Refresh keep history per pane. The sidebar holds Recents, Bookmarks, Storage, and Places.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/nav.jpg"
+                     aria-label="Clicking a breadcrumb segment, Back and Up, a sidebar place, and typing a path into the address bar">
+                <source src="assets/video/features/nav.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Address bar</span>
+              <h2>Fast navigation</h2>
+              <p>Breadcrumb segments are individually clickable, typed paths jump straight there, and Back/Forward/Up/Refresh keep history per pane. The sidebar holds Recents, Bookmarks, Storage, and Places.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">C</span>
-            <h2>Quick Access wheel</h2>
-            <p>Press C anywhere for a radial wheel of your starred folders, with a live mouse trail. Star folders from the sidebar for one-keystroke access.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/wheel.jpg"
+                     aria-label="Starring a folder, opening the Quick Access wheel with Alt+S, and jumping to a starred folder">
+                <source src="assets/video/features/wheel.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Alt+S</span>
+              <h2>Quick Access wheel</h2>
+              <p>Press Alt+S anywhere for a radial wheel of your starred folders, with a live mouse trail. Star folders from the sidebar for one-keystroke access.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">F3</span>
-            <h2>Five view modes</h2>
-            <p>Details, List, Tree, Icons, and XL icons — cycle with F3 or the toolbar. Row heights and icon sizes follow a 15–100% zoom with animated resizing.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/views.jpg"
+                     aria-label="Switching between List, Tree, Details, Icons and XL icons views">
+                <source src="assets/video/features/views.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">F3</span>
+              <h2>Five view modes</h2>
+              <p>Details, List, Tree, Icons, and XL icons — cycle with F3 or the toolbar. Row heights and icon sizes follow a 15–100% zoom with animated resizing.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Thumbnails</span>
-            <h2>Real icons &amp; previews</h2>
-            <p>Shell icons and image thumbnails come from the same source as Explorer, and OpenEXR (.exr) frames and ProRes .mov videos get real thumbnails too &mdash; no codec to install. Everything is generated on background threads so the window never waits for them. Text stays crisp at any zoom on high-DPI displays.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/thumbs.jpg"
+                     aria-label="Real thumbnails for OpenEXR frames and ProRes videos in XL icons view, zooming with Ctrl+wheel">
+                <source src="assets/video/features/thumbs.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Thumbnails</span>
+              <h2>Real icons &amp; previews</h2>
+              <p>Shell icons and image thumbnails come from the same source as Explorer, and OpenEXR (.exr) frames and ProRes .mov videos get real thumbnails too &mdash; no codec to install. Everything is generated on background threads so the window never waits for them. Text stays crisp at any zoom on high-DPI displays.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Ctrl+,</span>
-            <h2>Rebindable shortcuts</h2>
-            <p>The Settings page lists every shortcut with its current key, a record-on-press rebinder, and an on/off switch per shortcut. Command names come from one registry, so the UI never advertises a stale binding.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/shortcuts.jpg"
+                     aria-label="Finding a command in Settings and recording a new shortcut for it">
+                <source src="assets/video/features/shortcuts.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+,</span>
+              <h2>Rebindable shortcuts</h2>
+              <p>The Settings page lists every shortcut with its current key, a record-on-press rebinder, and an on/off switch per shortcut. Command names come from one registry, so the UI never advertises a stale binding.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Ctrl+T</span>
-            <h2>Dark &amp; light themes</h2>
-            <p>Switch between the dark charcoal and light palettes with a keystroke or the settings toggle. The colors match the same system used by the app itself.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/theme.jpg"
+                     aria-label="Cycling the color scheme in Settings, from Midnight to the light palette">
+                <source src="assets/video/features/theme.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+T</span>
+              <h2>Dark &amp; light themes</h2>
+              <p>Switch between the dark charcoal and light palettes with a keystroke or the settings toggle. The colors match the same system used by the app itself.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Settings · Appearance</span>
-            <h2>Interface scaling</h2>
-            <p>One slider in Settings &rarr; Appearance scales the whole interface — text, icons, buttons and spacing — from 75% (Extra Small) to 150% (Maximum). The change previews live while you drag, and the choice is remembered across restarts.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/scale.jpg"
+                     aria-label="Dragging the Interface Size slider so the whole interface grows and shrinks live">
+                <source src="assets/video/features/scale.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Settings · Appearance</span>
+              <h2>Interface scaling</h2>
+              <p>One slider in Settings &rarr; Appearance scales the whole interface — text, icons, buttons and spacing — from 75% (Extra Small) to 150% (Maximum). The change previews live while you drag, and the choice is remembered across restarts.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Settings toggle</span>
-            <h2>Session restore</h2>
-            <p>With <em>Restore Previous Session</em> enabled, NovaFile reopens your tabs, panes, and paths exactly as you left them — even if a folder no longer exists, it falls back to your home folder instead of failing.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/restore.jpg"
+                     aria-label="Closing NovaFile with tabs and a split open, then reopening it with everything restored">
+                <source src="assets/video/features/restore.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Settings toggle</span>
+              <h2>Session restore</h2>
+              <p>With <em>Restore Previous Session</em> enabled, NovaFile reopens your tabs, panes, and paths exactly as you left them — even if a folder no longer exists, it falls back to your home folder instead of failing.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Settings → Updates</span>
-            <h2>Built-in updater</h2>
-            <p>NovaFile checks a signed release manifest over HTTPS, downloads and verifies the installer in the background, and launches it silently when you choose to update.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/update.jpg"
+                     aria-label="The Updates section of Settings showing the installed version and the Check for updates button">
+                <source src="assets/video/features/update.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Settings → Updates</span>
+              <h2>Built-in updater</h2>
+              <p>NovaFile checks a signed release manifest over HTTPS, downloads and verifies the installer in the background, and launches it silently when you choose to update.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Background threads</span>
-            <h2>Stays responsive</h2>
-            <p>Directory scans, icon lookups, and image decodes run on worker threads. The interface thread never runs a shell lookup, so browsing large folders keeps the window smooth.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/responsive.jpg"
+                     aria-label="Scrolling quickly through a folder of 2,400 files and switching it to icons without a stall">
+                <source src="assets/video/features/responsive.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Background threads</span>
+              <h2>Stays responsive</h2>
+              <p>Directory scans, icon lookups, and image decodes run on worker threads. The interface thread never runs a shell lookup, so browsing large folders keeps the window smooth.</p>
+            </div>
           </article>
 
           <article class="card">
-            <span class="card-tag">Ctrl+H</span>
-            <h2>Straightforward controls</h2>
-            <p>Show or hide hidden files with Ctrl+H, sort by any column in Details view, bookmark with Ctrl+B, and toggle the sidebar whenever you want more room.</p>
+            <figure class="card-media">
+              <video muted loop playsinline preload="none" data-feature-video
+                     poster="assets/video/features/controls.jpg"
+                     aria-label="Sorting by Size from the column header, bookmarking with Ctrl+B, and hiding the sidebar with Ctrl+S">
+                <source src="assets/video/features/controls.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="card-body">
+              <span class="card-tag">Ctrl+H</span>
+              <h2>Straightforward controls</h2>
+              <p>Show or hide hidden files with Ctrl+H, sort by any column in Details view, bookmark with Ctrl+B, and toggle the sidebar whenever you want more room.</p>
+            </div>
           </article>
 
           <article class="card">
@@ -185,7 +330,7 @@
         <li><a href="about.html">About</a></li>
         <li><a href="changelog.html">Changelog</a></li>
       </ul>
-      <p class="footer-copy">&copy; <span data-year>2026</span> NovaFile. A file manager for Windows, written in C.</p>
+      <p class="footer-copy">&copy; <span data-year>2026</span> NovaFile. All rights reserved. A file manager for Windows, written in C.</p>
     </div>
   </footer>
 

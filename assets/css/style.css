@@ -5,23 +5,51 @@
    ============================================================ */
 
 :root {
-  --bg: #0e1116;
-  --surface: #12161c;
-  --surface-2: #14181f;
-  --border: #202732;
-  --border-soft: #1a2029;
-  --text: #e9eef5;
-  --text-2: #9ba6b6;        /* 7.7:1 on --bg */
-  --dim: #808b9c;           /* muted labels: 5.2:1+ on all surfaces */
-  --accent: #3b82f6;        /* links & focus, 5.1:1 on --bg */
-  --accent-btn: #2e6fd3;    /* button fill, white text 4.8:1 */
-  --accent-btn-hover: #2559b8;
-  --accent-soft: rgba(59, 130, 246, 0.12);
+  /* Light theme (default): plain white page, soft grey cards, one blue accent */
+  --bg: #ffffff;
+  --surface: #f6f8fb;
+  --surface-2: #eef2f7;
+  --border: #dde3ec;
+  --border-soft: #e8ecf2;
+  --border-hover: #c5cfdd;
+  --text: #0f172a;
+  --text-2: #475569;        /* 7.6:1 on --bg */
+  --dim: #5b6779;           /* muted labels: 5.6:1 on --bg */
+  --accent: #2563eb;        /* links & focus, 5.2:1 on --bg */
+  --accent-btn: #2563eb;    /* button fill, white text 5.2:1 */
+  --accent-btn-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --tag: #1d4ed8;           /* chip text on --accent-soft */
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --media-bg: #0b0e13;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
   --radius: 10px;
   --radius-sm: 8px;
   --container: 1100px;
   --font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+/* Night mode: the palette of the NovaFile desktop theme */
+[data-theme="dark"] {
+  --bg: #0e1116;
+  --surface: #12161c;
+  --surface-2: #14181f;
+  --border: #202732;
+  --border-soft: #1a2029;
+  --border-hover: #2c3644;
+  --text: #e9eef5;
+  --text-2: #9ba6b6;        /* 7.7:1 on --bg */
+  --dim: #808b9c;           /* 5.2:1+ on all surfaces */
+  --accent: #3b82f6;        /* 5.1:1 on --bg */
+  --accent-btn: #2e6fd3;    /* white text 4.8:1 */
+  --accent-btn-hover: #2559b8;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --tag: #60a5fa;
+  --header-bg: rgba(14, 17, 22, 0.92);
+  --shadow: none;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -135,7 +163,7 @@ section + section { border-top: 1px solid var(--border-soft); }
 
 .btn-quiet {
   background: transparent;
-  color: #60a5fa;
+  color: var(--tag);
   border-color: var(--accent);
 }
 .btn-quiet:hover { background: var(--accent-soft); }
@@ -145,7 +173,7 @@ section + section { border-top: 1px solid var(--border-soft); }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(14, 17, 22, 0.92);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(6px);
 }
@@ -168,6 +196,7 @@ section + section { border-top: 1px solid var(--border-soft); }
   letter-spacing: -0.01em;
 }
 .brand:hover { text-decoration: none; }
+.header-inner nav { margin-left: auto; }
 .brand img { width: 28px; height: 28px; }
 
 .nav-links {
@@ -239,6 +268,18 @@ section + section { border-top: 1px solid var(--border-soft); }
   opacity: 0.5;
 }
 
+/* Hero logo (home page) */
+.hero-logo {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.hero-logo img {
+  width: min(400px, 80%);
+  height: auto;
+  filter: drop-shadow(0 18px 40px rgba(37, 99, 235, 0.28));
+}
+
 /* Screenshot: real image when present, marked placeholder otherwise. */
 .shot {
   margin: 0;
@@ -296,16 +337,112 @@ section + section { border-top: 1px solid var(--border-soft); }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
+  box-shadow: var(--shadow);
   transition: border-color 0.15s ease;
 }
-.card:hover { border-color: #2c3644; }
+.card:hover { border-color: var(--border-hover); }
 .card h2, .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
 .card p { color: var(--text-2); font-size: 0.95rem; margin: 0; }
+/* Feature cards with a looping demo.  The clip sits flush at the top of the
+   card; on the home page the cards share a two-column grid, on the features
+   page every clip runs the full container width so the interface is easy to
+   read.  Click a clip to see it larger. */
+.grid-media {
+  grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr));
+}
+.card-media {
+  position: relative;
+  margin: -24px -24px 18px;
+  aspect-ratio: 16 / 9;
+  background: var(--media-bg);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.card-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feature-list { display: grid; gap: 36px; }
+.feature-list .card { padding: 0; overflow: hidden; }
+.feature-list .card-media { margin: 0; border-radius: 0; }
+.feature-list .card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  grid-template-areas: "tag text" "title text";
+  align-items: start;
+  gap: 4px 40px;
+  padding: 26px 32px 30px;
+}
+.feature-list .card-body .card-tag { grid-area: tag; justify-self: start; margin-bottom: 6px; }
+.feature-list .card-body h2 { grid-area: title; font-size: 1.45rem; margin: 0; }
+.feature-list .card-body p { grid-area: text; font-size: 1rem; }
+/* the one card without a clip keeps the ordinary card padding */
+.feature-list .card:not(:has(.card-media)) { padding: 26px 32px 30px; }
+
+/* Click-to-enlarge overlay */
+.media-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vmin;
+  background: rgba(5, 8, 12, 0.88);
+  cursor: zoom-out;
+}
+.media-lightbox video {
+  width: min(96vw, calc(94vh * 16 / 9));
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Theme toggle (sun = day, moon = night) ---------- */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 64px;
+  height: 34px;
+  padding: 0 8px;
+  margin-left: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--dim);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.theme-toggle svg { position: relative; z-index: 1; transition: color 0.2s ease; }
+.theme-toggle .icon-sun { color: #f59e0b; }
+.theme-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+[data-theme="dark"] .theme-toggle .icon-sun { color: var(--dim); }
+[data-theme="dark"] .theme-toggle .icon-moon { color: #93c5fd; }
+[data-theme="dark"] .theme-toggle-knob { transform: translateX(30px); background: #2a3442; }
+.theme-toggle:hover { border-color: var(--border-hover); }
+
 .card .card-tag {
   display: inline-block;
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: #60a5fa;            /* lighter tint: passes 4.5:1 on the blended chip bg */
+  color: var(--tag);         /* passes 4.5:1 on the blended chip bg in both themes */
   background: var(--accent-soft);
   border-radius: 5px;
   padding: 2px 8px;
@@ -421,7 +558,7 @@ kbd {
   height: 26px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: #60a5fa;
+  color: var(--tag);
   font-weight: 700;
   font-size: 0.85rem;
   display: flex;
@@ -480,7 +617,12 @@ kbd {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .nav-toggle { display: block; }
+  .nav-toggle { display: block; order: 3; }
+  .theme-toggle { order: 2; margin-left: auto; }
+  .header-inner nav { order: 4; margin-left: 0; }
+
+  .feature-list .card-body { grid-template-columns: 1fr; grid-template-areas: "tag" "title" "text"; padding: 20px 20px 24px; gap: 4px; }
+  .feature-list .card-body h2 { margin-bottom: 6px; }
 
   .nav-links {
     position: absolute;
