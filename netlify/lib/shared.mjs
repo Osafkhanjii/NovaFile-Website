@@ -184,3 +184,14 @@ export async function verifyGoogle(credential) {
     picture: typeof t.picture === "string" && t.picture.startsWith("https://") ? t.picture : "",
   };
 }
+
+/* ---------- ratings (r/<email>: {email, name, stars, at, firstAt}) ---------- */
+export async function allRatings(st) {
+  return getMany(st, await listKeys(st, "r/"));
+}
+
+export function summary(list) {
+  const count = list.length;
+  const sum = list.reduce((n, r) => n + (Number(r.stars) || 0), 0);
+  return { count, average: count ? Math.round((sum / count) * 10) / 10 : 0 };
+}

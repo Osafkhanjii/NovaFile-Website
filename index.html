@@ -91,14 +91,19 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Community</p>
-          <h2 id="comments-heading">Comments</h2>
-          <p>Questions, ideas or feedback about NovaFile? Sign in with your Google account to leave a comment.</p>
+          <h2 id="comments-heading">Ratings &amp; comments</h2>
+          <p>Rate NovaFile out of 5 stars, or leave a question, idea or feedback. Sign in with your Google account to take part. A comment is optional.</p>
         </div>
 
         <div class="comments" data-comments>
+          <div class="rating-summary" data-rating-summary>
+            <span class="rating-average" data-rating-average>&ndash;</span>
+            <span class="stars stars-lg" data-rating-stars style="--rating:0" aria-hidden="true"></span>
+            <span class="muted" data-rating-count>No ratings yet</span>
+          </div>
           <div class="comment-form" data-login-form>
-            <strong class="comment-form-title">Sign in with Google to comment</strong>
-            <p class="comment-note muted">Only verified Google accounts can comment. Only your name is shown with your comments; your email is never shown publicly. See the <a href="privacy.html">privacy policy</a>.</p>
+            <strong class="comment-form-title">Sign in with Google to rate or comment</strong>
+            <p class="comment-note muted">Only verified Google accounts can rate or comment. Only your name is shown with your comments; your email is never shown publicly. See the <a href="privacy.html">privacy policy</a>.</p>
             <div class="comment-actions">
               <div data-google-button></div>
               <span class="comment-msg" data-form-msg role="status"></span>
@@ -110,9 +115,17 @@
               Signed in as <strong data-who></strong>
               <button class="btn-link" type="button" data-sign-out>Sign out</button>
             </div>
+            <div class="rating-input-row">
+              <span id="my-rating-label">Your rating</span>
+              <div class="stars stars-input" data-rating-input role="slider" tabindex="0"
+                   aria-labelledby="my-rating-label" aria-valuemin="0" aria-valuemax="5"
+                   aria-valuenow="0" aria-valuetext="Not rated" style="--rating:0"></div>
+              <span class="comment-msg" data-rating-msg role="status"></span>
+            </div>
+            <p class="comment-note muted">Click a star to rate (half stars allowed). The rating is saved right away; a comment is optional.</p>
             <label class="visually-hidden" for="comment-text">Your comment</label>
             <textarea id="comment-text" name="text" rows="4" maxlength="1000" required
-                      placeholder="Write a comment…"></textarea>
+                      placeholder="Write a comment (optional)…"></textarea>
             <div class="comment-actions">
               <button class="btn btn-primary" type="submit">Post comment</button>
               <span class="comment-msg" data-form-msg role="status"></span>

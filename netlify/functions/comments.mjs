@@ -1,7 +1,7 @@
 /* GET  /api/comments          -> public list {comments:[{id,name,text,at}]}, newest first
  * POST /api/comments {text}   -> signed-in visitors only (Bearer token)
  * Emails are never returned here; only the admin dashboard shows them. */
-import { store, json, readBody, cleanText, verify, bearer, eventKey, listKeys, getMany } from "../lib/shared.mjs";
+import { store, json, readBody, cleanText, verify, bearer, eventKey, listKeys, getMany, allRatings } from "../lib/shared.mjs";
 
 const SHOW = 200;
 
@@ -10,8 +10,9 @@ export default async (req) => {
 
   if (req.method === "GET") {
     const keys = (await listKeys(st, "c/")).reverse().slice(0, SHOW);
-    const list = await getMany(st, keys);
-    return json({ comments: list.map((c) => ({ id: c.id, name: c.name, text: c.text, at: c.at })) });
+    const [list, ratings] = await Promise.all([getMany(st, keys), allRatings(st)]);
+    const stars = new Map(ratings.map((r) => [r.email, r.stars]));
+    return json({ comments: list.map((c) => ({ id: c.id, name: c.name, text: c.text, at: c.at, stars: stars.get(c.email) || 0 })) });
   }
 
   if (req.method === "POST") {

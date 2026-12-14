@@ -71,7 +71,8 @@
       [t.anonymousDownloads, "Anonymous downloads"],
       [t.users, "Users"],
       [t.logins, "Sign-ins"],
-      [t.comments, "Comments"]
+      [t.comments, "Comments"],
+      [t.ratings ? t.averageRating.toFixed(1) + " \u2605" : "\u2013", "Average rating (" + (t.ratings || 0) + ")"]
     ];
     var box = document.querySelector("[data-stats]");
     box.textContent = "";
@@ -91,6 +92,15 @@
     });
     fill("logins", d.logins, function (x) {
       return [when(x.at), x.name, x.email, x.country];
+    });
+    fill("ratings", d.ratings || [], function (r) {
+      var st = document.createElement("span");
+      st.className = "stars stars-sm";
+      st.style.setProperty("--rating", r.stars);
+      var wrap = document.createElement("span");
+      wrap.appendChild(st);
+      wrap.appendChild(document.createTextNode(" " + r.stars));
+      return [when(r.at), r.name, r.email, wrap];
     });
     fill("comments", d.comments, function (c) {
       var del = document.createElement("button");

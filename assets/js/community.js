@@ -101,7 +101,16 @@
     var time = document.createElement("time");
     time.dateTime = c.at;
     time.textContent = fmtDate(c.at);
-    head.appendChild(av); head.appendChild(name); head.appendChild(time);
+    head.appendChild(av); head.appendChild(name);
+    if (c.stars) {
+      var st = document.createElement("span");
+      st.className = "stars stars-sm";
+      st.style.setProperty("--rating", c.stars);
+      st.setAttribute("role", "img");
+      st.setAttribute("aria-label", "Rated " + c.stars + " out of 5");
+      head.appendChild(st);
+    }
+    head.appendChild(time);
     var p = document.createElement("p");
     p.textContent = c.text;                    // textContent: never HTML
     li.appendChild(head); li.appendChild(p);
@@ -128,8 +137,80 @@
       countEl.textContent = "";
       loginForm.hidden = true;
       postForm.hidden = true;
+      box.querySelector("[data-rating-summary]").hidden = true;
     });
   }
+
+  /* ---------- Ratings (half stars) ---------- */
+  var avgEl = box.querySelector("[data-rating-average]");
+  var avgStars = box.querySelector("[data-rating-stars]");
+  var ratingCountEl = box.querySelector("[data-rating-count]");
+  var rateEl = box.querySelector("[data-rating-input]");
+  var rateMsg = box.querySelector("[data-rating-msg]");
+  var myRating = 0;
+
+  function showSummary(d) {
+    avgEl.textContent = d.count ? d.average.toFixed(1) : "\u2013";
+    avgStars.style.setProperty("--rating", d.count ? d.average : 0);
+    avgStars.setAttribute("aria-hidden", "false");
+    avgStars.setAttribute("role", "img");
+    avgStars.setAttribute("aria-label", d.count ? "Average " + d.average + " out of 5" : "No ratings yet");
+    ratingCountEl.textContent = d.count === 0 ? "No ratings yet" : d.count === 1 ? "1 rating" : d.count + " ratings";
+  }
+
+  function paintInput(v) {
+    rateEl.style.setProperty("--rating", v);
+    rateEl.setAttribute("aria-valuenow", String(v));
+    rateEl.setAttribute("aria-valuetext", v ? v + " out of 5 stars" : "Not rated");
+  }
+
+  function valueAt(e) {
+    var r = rateEl.getBoundingClientRect();
+    var x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+    return Math.min(5, Math.max(0.5, Math.ceil((x / r.width) * 10) / 2));
+  }
+
+  function loadRatings() {
+    var s = getSession();
+    api("/api/ratings", { token: s ? s.token : "" }).then(function (d) {
+      showSummary(d);
+      myRating = d.mine || 0;
+      paintInput(myRating);
+    }).catch(function () {});
+  }
+
+  function saveRating(v) {
+    var s = getSession();
+    if (!s) { syncForms(); return; }
+    paintInput(v);
+    rateMsg.classList.remove("is-error");
+    rateMsg.textContent = "Saving…";
+    api("/api/ratings", { method: "POST", token: s.token, body: { stars: v } }).then(function (d) {
+      myRating = d.mine;
+      showSummary(d);
+      rateMsg.textContent = "Thanks — you rated " + v + " / 5.";
+      load();
+    }).catch(function (err) {
+      paintInput(myRating);
+      if (err.status === 401) { setSession(null); syncForms(); msg(loginForm, "Please sign in again.", true); return; }
+      rateMsg.classList.add("is-error");
+      rateMsg.textContent = err.message === "offline" ? "Rating is not available right now." : err.message;
+    });
+  }
+
+  rateEl.addEventListener("mousemove", function (e) { paintInput(valueAt(e)); });
+  rateEl.addEventListener("mouseleave", function () { paintInput(myRating); });
+  rateEl.addEventListener("click", function (e) { saveRating(valueAt(e)); });
+  rateEl.addEventListener("keydown", function (e) {
+    var v = myRating;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") v = Math.min(5, (v || 0) + 0.5);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v = Math.max(0.5, (v || 1) - 0.5);
+    else if (e.key === "Home") v = 0.5;
+    else if (e.key === "End") v = 5;
+    else return;
+    e.preventDefault();
+    saveRating(v);
+  });
 
   function syncForms() {
     var s = getSession();
@@ -145,6 +226,7 @@
     api("/api/login", { method: "POST", body: { credential: resp.credential } })
       .then(function (data) {
         setSession(data);
+        loadRatings();
         msg(loginForm, "");
         syncForms();
         postForm.elements.text.focus();
@@ -191,6 +273,9 @@
 
   signOut.addEventListener("click", function () {
     setSession(null);
+    myRating = 0;
+    paintInput(0);
+    rateMsg.textContent = "";
     try { google.accounts.id.disableAutoSelect(); } catch (e) {}
     syncForms();
   });
@@ -198,4 +283,5 @@
   syncForms();
   setupGoogle();
   load();
+  loadRatings();
 })();

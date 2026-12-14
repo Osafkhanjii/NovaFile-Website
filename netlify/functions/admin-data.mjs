@@ -1,7 +1,7 @@
 /* Admin dashboard data (admin token required).
  * GET    /api/admin/data           -> totals, users, recent logins, downloads, comments
  * DELETE /api/admin/data?comment=ID -> remove one comment */
-import { store, json, requireAdmin, listKeys, getMany } from "../lib/shared.mjs";
+import { store, json, requireAdmin, listKeys, getMany, allRatings, summary } from "../lib/shared.mjs";
 
 const RECENT = 300;
 
@@ -27,6 +27,8 @@ export default async (req) => {
     getMany(st, cKeys.reverse()),
   ]);
 
+  const ratings = (await allRatings(st)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const rs = summary(ratings);
   const signedInDownloads = users.reduce((n, u) => n + (u.downloads || 0), 0);
   users.sort((a, b) => String(b.lastLogin).localeCompare(String(a.lastLogin)));
 
@@ -38,8 +40,10 @@ export default async (req) => {
       users: uKeys.length,
       logins: lKeys.length,
       comments: cKeys.length,
+      ratings: rs.count,
+      averageRating: rs.average,
     },
-    users, logins, downloads, comments,
+    users, logins, downloads, comments, ratings,
   });
 };
 
