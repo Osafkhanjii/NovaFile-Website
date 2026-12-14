@@ -54,3 +54,29 @@ Copyright (c) 2026 NovaFile. **All rights reserved.**
 This repository is published for viewing only. No license is granted
 to use, copy, modify, merge, publish, distribute, sublicense, or sell
 the code, assets, or installer. See `LICENSE`.
+
+## Hosting on Netlify (comments, sign-in, admin)
+
+The site runs on Netlify so it can use serverless functions
+(`netlify/functions/`) and Netlify Blobs storage. No external database is needed.
+
+- **Comments** (Download page): visitors sign in with Google (Google Identity
+  Services). The server verifies the Google ID token, so only real, verified
+  Google accounts can comment. Only the name is shown publicly.
+- **Download tracking**: every click on a download button is recorded.
+  Signed-in visitors are recorded by name and email; others count as anonymous.
+- **Admin dashboard**: `/admin.html`, not linked anywhere. It shows the download
+  totals, users, sign-ins and comments, and comments can be deleted there.
+  The public pages no longer show any download count.
+
+Set these three environment variables in Netlify
+(Site configuration > Environment variables) before the first deploy:
+
+| Variable | Value |
+|---|---|
+| `ADMIN_PASSWORD` | The admin password (at least 8 characters). Only this password opens the dashboard. |
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client ID from Google Cloud Console. Its authorized JavaScript origins must include the site URL. |
+| `SESSION_SECRET` | A long random string (at least 16 characters) used to sign sign-in tokens. |
+
+Local test: put the variables in a `.env` file (git-ignored), run
+`npm install`, then `netlify dev`.

@@ -1,0 +1,16 @@
+# Netlify: static site from the repo root + serverless functions for
+# sign-in, comments, download tracking and the admin dashboard.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# The admin page is never indexed or cached.
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    X-Frame-Options = "DENY"

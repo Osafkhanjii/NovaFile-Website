@@ -72,11 +72,7 @@
 
         <div class="release-card">
           <div>
-            <div class="release-version">NovaFile <span data-version>1.6.3</span>
-              <img src="https://img.shields.io/github/downloads/Osafkhanjii/NovaFile/total?style=flat-square&amp;color=3B82F6&amp;label=downloads"
-                   alt="Total downloads of the NovaFile installer" height="22"
-                   style="vertical-align:middle;margin-left:8px;">
-            </div>
+            <div class="release-version">NovaFile <span data-version>1.6.3</span></div>
             <p class="release-meta">
               Windows (64-bit) &middot; Per-user installer &middot;
               <span data-installer-size>~2.7 MB</span> &middot; Latest release
@@ -213,6 +209,46 @@
       </div>
     </section>
 
+    <section aria-labelledby="comments-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Community</p>
+          <h2 id="comments-heading">Comments</h2>
+          <p>Questions, ideas or feedback about NovaFile? Sign in with your Google account to leave a comment.</p>
+        </div>
+
+        <div class="comments" data-comments>
+          <div class="comment-form" data-login-form>
+            <strong class="comment-form-title">Sign in with Google to comment</strong>
+            <p class="comment-note muted">Only verified Google accounts can comment. Only your name is shown with your comments; your email is never shown publicly.</p>
+            <div class="comment-actions">
+              <div data-google-button></div>
+              <span class="comment-msg" data-form-msg role="status"></span>
+            </div>
+          </div>
+
+          <form class="comment-form" data-post-form hidden>
+            <div class="comment-who">
+              Signed in as <strong data-who></strong>
+              <button class="btn-link" type="button" data-sign-out>Sign out</button>
+            </div>
+            <label class="visually-hidden" for="comment-text">Your comment</label>
+            <textarea id="comment-text" name="text" rows="4" maxlength="1000" required
+                      placeholder="Write a comment…"></textarea>
+            <div class="comment-actions">
+              <button class="btn btn-primary" type="submit">Post comment</button>
+              <span class="comment-msg" data-form-msg role="status"></span>
+            </div>
+          </form>
+
+          <p class="comments-count muted" data-comments-count></p>
+          <ul class="comment-list" data-comments-list>
+            <li class="comment-empty muted">Loading comments…</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section aria-labelledby="more-heading">
       <div class="container">
         <div class="callout">
@@ -250,5 +286,6 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/community.js"></script>
 </body>
 </html>

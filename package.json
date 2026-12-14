@@ -1,0 +1,9 @@
+{
+  "name": "novafile-website",
+  "private": true,
+  "type": "module",
+  "description": "NovaFile website: static pages + Netlify functions",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

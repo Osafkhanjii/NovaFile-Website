@@ -1,3 +1,8 @@
 # OS junk
 Thumbs.db
 .DS_Store
+
+# Netlify / Node
+node_modules/
+.netlify/
+.env
