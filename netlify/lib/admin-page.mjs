@@ -78,7 +78,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
           <div class="admin-block">
             <h2>Ratings <span class="muted" data-n="ratings"></span></h2>
             <div class="table-wrap"><table>
-              <thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Stars</th></tr></thead>
+              <thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Stars</th><th></th></tr></thead>
               <tbody data-rows="ratings"></tbody>
             </table></div>
           </div>

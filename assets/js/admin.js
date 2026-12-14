@@ -100,7 +100,16 @@
       var wrap = document.createElement("span");
       wrap.appendChild(st);
       wrap.appendChild(document.createTextNode(" " + r.stars));
-      return [when(r.at), r.name, r.email, wrap];
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-link";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () {
+        del.disabled = true;
+        call("DELETE", "/api/admin/data?rating=" + encodeURIComponent(r.email))
+          .then(load).catch(fail);
+      });
+      return [when(r.at), r.name, r.email, wrap, del];
     });
     fill("comments", d.comments, function (c) {
       var del = document.createElement("button");

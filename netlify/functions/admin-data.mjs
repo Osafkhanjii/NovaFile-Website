@@ -1,13 +1,21 @@
 /* Admin dashboard data (admin token required).
  * GET    /api/admin/data           -> totals, users, recent logins, downloads, comments
- * DELETE /api/admin/data?comment=ID -> remove one comment */
-import { store, json, requireAdmin, listKeys, getMany, allRatings, summary } from "../lib/shared.mjs";
+ * DELETE /api/admin/data?comment=ID -> remove one comment
+ * DELETE /api/admin/data?rating=EMAIL -> remove one rating */
+import { store, json, requireAdmin, listKeys, getMany, allRatings, summary, cleanEmail } from "../lib/shared.mjs";
 
 const RECENT = 300;
 
 export default async (req) => {
   if (!(await requireAdmin(req))) return json({ error: "Admin sign-in required." }, 401);
   const st = store();
+
+  if (req.method === "DELETE" && new URL(req.url).searchParams.has("rating")) {
+    const email = cleanEmail(new URL(req.url).searchParams.get("rating"));
+    if (!email) return json({ error: "Bad rating id." }, 400);
+    await st.delete("r/" + email);
+    return json({ ok: true });
+  }
 
   if (req.method === "DELETE") {
     const id = new URL(req.url).searchParams.get("comment") || "";
