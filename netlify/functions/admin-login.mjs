@@ -13,7 +13,7 @@ export default async (req) => {
     await new Promise((r) => setTimeout(r, 1500));
     return json({ error: "Wrong password." }, 401);
   }
-  return json({ token: sign({ role: "admin" }, 60 * 60 * 12) });
+  return json({ token: await sign({ role: "admin" }, 60 * 60 * 12) });
 };
 
 export const config = { path: "/api/admin/login" };

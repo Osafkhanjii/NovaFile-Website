@@ -15,7 +15,7 @@ export default async (req) => {
   }
 
   if (req.method === "POST") {
-    const who = verify(bearer(req));
+    const who = await verify(bearer(req));
     if (!who || who.role !== "user") return json({ error: "Please sign in to comment." }, 401);
     const b = await readBody(req);
     const text = cleanText(b && b.text, 1000);

@@ -28,7 +28,7 @@ export default async (req, context) => {
   await st.setJSON(eventKey("l/"), { email: g.email, name: g.name, at: now, country: country(context) });
 
   return json({
-    token: sign({ role: "user", email: g.email, name: g.name }, 60 * 60 * 24 * 90),
+    token: await sign({ role: "user", email: g.email, name: g.name }, 60 * 60 * 24 * 90),
     name: g.name, email: g.email, picture: g.picture,
   });
 };

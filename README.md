@@ -69,14 +69,16 @@ The site runs on Netlify so it can use serverless functions
   totals, users, sign-ins and comments, and comments can be deleted there.
   The public pages no longer show any download count.
 
-Set these three environment variables in Netlify
+Set these two environment variables in Netlify
 (Site configuration > Environment variables) before the first deploy:
 
 | Variable | Value |
 |---|---|
 | `ADMIN_PASSWORD` | The admin password (at least 8 characters). Only this password opens the dashboard. |
 | `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client ID from Google Cloud Console. Its authorized JavaScript origins must include the site URL. |
-| `SESSION_SECRET` | A long random string (at least 16 characters) used to sign sign-in tokens. |
 
 Local test: put the variables in a `.env` file (git-ignored), run
 `npm install`, then `netlify dev`.
+
+The key that signs sign-in tokens is generated automatically on first use and
+kept in Netlify Blobs (`meta/session-secret`); `SESSION_SECRET` overrides it.

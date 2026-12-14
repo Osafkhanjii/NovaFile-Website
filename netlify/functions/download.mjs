@@ -11,7 +11,7 @@ export default async (req, context) => {
   const b = (await readBody(req)) || {};
   const file = cleanText(b.file, 120) || "unknown";
   const kind = KINDS.has(b.kind) ? b.kind : "main";
-  const who = b.token ? verify(b.token) : null;
+  const who = b.token ? await verify(b.token) : null;
   const user = who && who.role === "user" ? who : null;
 
   const st = store();

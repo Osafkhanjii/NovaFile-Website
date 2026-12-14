@@ -6,7 +6,7 @@ import { store, json, requireAdmin, listKeys, getMany } from "../lib/shared.mjs"
 const RECENT = 300;
 
 export default async (req) => {
-  if (!requireAdmin(req)) return json({ error: "Admin sign-in required." }, 401);
+  if (!(await requireAdmin(req))) return json({ error: "Admin sign-in required." }, 401);
   const st = store();
 
   if (req.method === "DELETE") {

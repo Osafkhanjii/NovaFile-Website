@@ -6,10 +6,12 @@
  *   d/<time>-<rand>    download     {email|null, name|null, file, kind, at, country}
  *   c/<time>-<rand>    comment      {id, email, name, text, at}
  *
- * Sessions are stateless HMAC-signed tokens. Two env vars are required on
- * Netlify (Site configuration > Environment variables):
- *   SESSION_SECRET  long random string used to sign tokens
- *   ADMIN_PASSWORD  the only password that opens the admin dashboard
+ * Sessions are stateless HMAC-signed tokens. The signing key is generated
+ * once on the server and kept in the store (meta/session-secret); the env
+ * var SESSION_SECRET overrides it if set. Env vars on Netlify
+ * (Site configuration > Environment variables):
+ *   ADMIN_PASSWORD    the only password that opens the admin dashboard
+ *   GOOGLE_CLIENT_ID  OAuth Web client ID used for Google sign-in
  */
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
@@ -59,27 +61,37 @@ export function cleanEmail(s) {
 }
 
 /* ---------- signed tokens ---------- */
-function secret() {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 16) throw new Error("SESSION_SECRET is not set");
-  return s;
+let cachedSecret = "";
+async function secret() {
+  if (cachedSecret) return cachedSecret;
+  const env = process.env.SESSION_SECRET;
+  if (env && env.length >= 16) return (cachedSecret = env);
+  const st = store();
+  let s = await st.get("meta/session-secret");
+  if (!s) {
+    // First use: create the key only if no other instance has just done so.
+    const fresh = crypto.randomBytes(48).toString("base64url");
+    await st.set("meta/session-secret", fresh, { onlyIfNew: true });
+    s = await st.get("meta/session-secret");
+  }
+  return (cachedSecret = s);
 }
 
 function b64(buf) {
   return Buffer.from(buf).toString("base64url");
 }
 
-export function sign(payload, ttlSeconds) {
+export async function sign(payload, ttlSeconds) {
   const body = b64(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSeconds }));
-  const mac = b64(crypto.createHmac("sha256", secret()).update(body).digest());
+  const mac = b64(crypto.createHmac("sha256", await secret()).update(body).digest());
   return body + "." + mac;
 }
 
-export function verify(token) {
+export async function verify(token) {
   if (typeof token !== "string" || token.length > 2048) return null;
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
-  const want = crypto.createHmac("sha256", secret()).update(body).digest();
+  const want = crypto.createHmac("sha256", await secret()).update(body).digest();
   let got;
   try { got = Buffer.from(mac, "base64url"); } catch { return null; }
   if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return null;
@@ -95,8 +107,8 @@ export function bearer(req) {
 }
 
 /* Admin requests carry a token signed with role "admin". */
-export function requireAdmin(req) {
-  const t = verify(bearer(req));
+export async function requireAdmin(req) {
+  const t = await verify(bearer(req));
   return t && t.role === "admin" ? t : null;
 }
 
