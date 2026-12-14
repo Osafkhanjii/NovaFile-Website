@@ -776,3 +776,17 @@ kbd {
 .reply-box textarea { width: 100%; min-height: 70px; margin: 6px 0; font: inherit; padding: 8px;
   color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .reply-current { color: var(--text-2); white-space: pre-wrap; margin-bottom: 4px; }
+
+/* Own-comment / rating actions and confirmations */
+.comment-actions-own { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 0 40px; font-size: 0.9rem; }
+.rating-input-row .comment-actions-own { margin: 0; }
+.comment-actions-own .btn-link { margin-left: 0; }
+.btn-link.is-danger { color: #dc2626; }
+[data-theme="dark"] .btn-link.is-danger { color: #f87171; }
+.btn-link:disabled { opacity: 0.5; cursor: default; }
+.confirm-q { font-weight: 600; }
+.comment-edited { color: var(--dim); font-size: 0.8rem; }
+.comment-edit { display: block; width: calc(100% - 40px); margin: 6px 0 0 40px; min-height: 80px; padding: 8px 10px;
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.btn-sm { padding: 6px 14px; font-size: 0.9rem; }
+.btn:disabled { opacity: 0.55; cursor: default; }

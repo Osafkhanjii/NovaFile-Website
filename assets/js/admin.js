@@ -100,65 +100,109 @@
       var wrap = document.createElement("span");
       wrap.appendChild(st);
       wrap.appendChild(document.createTextNode(" " + r.stars));
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "btn-link";
-      del.textContent = "Delete";
-      del.addEventListener("click", function () {
-        del.disabled = true;
-        call("DELETE", "/api/admin/data?rating=" + encodeURIComponent(r.email))
-          .then(load).catch(fail);
+      var del = confirmDelete("Delete this rating?", function () {
+        return call("DELETE", "/api/admin/data?rating=" + encodeURIComponent(r.email));
       });
       return [when(r.at), r.name, r.email, wrap, del];
     });
     fill("comments", d.comments, function (c) {
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "btn-link";
-      del.textContent = "Delete";
-      del.addEventListener("click", function () {
-        del.disabled = true;
-        call("DELETE", "/api/admin/data?comment=" + encodeURIComponent(c.id))
-          .then(load).catch(fail);
+      var del = confirmDelete("Delete this comment (and your reply)?", function () {
+        return call("DELETE", "/api/admin/data?comment=" + encodeURIComponent(c.id));
       });
       return [when(c.at), c.name, c.email, c.text, replyCell(c), del];
     }, 3);
   }
 
-  /* Reply to a comment: shown publicly under it as "NovaFile · Admin". */
+  function linkBtn(label, danger) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-link" + (danger ? " is-danger" : "");
+    b.style.marginLeft = "0";
+    b.style.marginRight = "10px";
+    b.textContent = label;
+    return b;
+  }
+
+  /* A Delete link that asks "<question> Yes / Cancel" in place first. */
+  function confirmDelete(question, run) {
+    var bar = document.createElement("span");
+    function idle() {
+      bar.textContent = "";
+      var del = linkBtn("Delete", true);
+      del.addEventListener("click", ask);
+      bar.appendChild(del);
+    }
+    function ask() {
+      bar.textContent = "";
+      var q = document.createElement("span");
+      q.textContent = question + " ";
+      var yes = linkBtn("Yes, delete", true);
+      var no = linkBtn("Cancel");
+      no.addEventListener("click", idle);
+      yes.addEventListener("click", function () {
+        yes.disabled = no.disabled = true;
+        run().then(load).catch(function (e) { idle(); fail(e); });
+      });
+      bar.appendChild(q); bar.appendChild(yes); bar.appendChild(no);
+      no.focus();
+    }
+    idle();
+    return bar;
+  }
+
+  /* Your reply to a comment: shown publicly under it as "NovaFile · Admin".
+   * Only the reply can be written, edited or deleted here, never the comment text. */
   function replyCell(c) {
     var box = document.createElement("div");
     box.className = "reply-box";
-    var cur = document.createElement("div");
-    cur.className = "reply-current";
-    cur.textContent = c.reply && c.reply.text ? c.reply.text : "";
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-link";
-    btn.style.marginLeft = "0";
-    btn.textContent = c.reply && c.reply.text ? "Edit reply" : "Reply";
-    box.appendChild(cur);
-    box.appendChild(btn);
-    btn.addEventListener("click", function () {
-      btn.hidden = true;
+    var has = !!(c.reply && c.reply.text);
+
+    function view() {
+      box.textContent = "";
+      if (has) {
+        var cur = document.createElement("div");
+        cur.className = "reply-current";
+        cur.textContent = c.reply.text + (c.reply.editedAt ? "  (edited)" : "");
+        box.appendChild(cur);
+      }
+      var actions = document.createElement("div");
+      var edit = linkBtn(has ? "Edit reply" : "Reply");
+      edit.addEventListener("click", editor);
+      actions.appendChild(edit);
+      if (has) {
+        actions.appendChild(confirmDelete("Delete your reply?", function () {
+          return call("DELETE", "/api/admin/data?reply=" + encodeURIComponent(c.id));
+        }));
+      }
+      box.appendChild(actions);
+    }
+
+    function editor() {
+      box.textContent = "";
       var ta = document.createElement("textarea");
       ta.maxLength = 2000;
-      ta.value = c.reply && c.reply.text ? c.reply.text : "";
-      ta.placeholder = "Write your reply (leave empty and save to remove it)";
+      ta.value = has ? c.reply.text : "";
+      ta.placeholder = "Write your reply";
       var save = document.createElement("button");
       save.type = "button";
-      save.className = "btn btn-primary";
-      save.style.padding = "6px 14px";
-      save.textContent = "Save reply";
+      save.className = "btn btn-primary btn-sm";
+      save.textContent = has ? "Save changes" : "Post reply";
+      var cancel = linkBtn("Cancel");
       save.addEventListener("click", function () {
+        if (!ta.value.trim()) { ta.focus(); return; }
         save.disabled = true;
         call("POST", "/api/admin/data?reply=" + encodeURIComponent(c.id), { text: ta.value })
-          .then(load).catch(fail);
+          .then(load).catch(function (e) { save.disabled = false; fail(e); });
       });
+      cancel.addEventListener("click", view);
       box.appendChild(ta);
-      box.appendChild(save);
+      var row = document.createElement("div");
+      row.appendChild(save); row.appendChild(document.createTextNode(" ")); row.appendChild(cancel);
+      box.appendChild(row);
       ta.focus();
-    });
+    }
+
+    view();
     return box;
   }
 

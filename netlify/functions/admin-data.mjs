@@ -2,7 +2,8 @@
  * GET    /api/admin/data           -> totals, users, recent logins, downloads, comments
  * DELETE /api/admin/data?comment=ID -> remove one comment
  * DELETE /api/admin/data?rating=EMAIL -> remove one rating
- * POST   /api/admin/data?reply=ID {text} -> reply to a comment (empty text removes it) */
+ * POST   /api/admin/data?reply=ID {text} -> add or edit your reply to a comment
+ * DELETE /api/admin/data?reply=ID        -> remove your reply (the comment stays) */
 import { store, json, requireAdmin, listKeys, getMany, allRatings, summary, cleanEmail, cleanText, readBody } from "../lib/shared.mjs";
 
 const RECENT = 300;
@@ -19,8 +20,20 @@ export default async (req) => {
     if (!c) return json({ error: "Comment not found." }, 404);
     const b = await readBody(req);
     const text = cleanText(b && b.text, 2000);
-    if (text) c.reply = { text, at: new Date().toISOString() };
-    else delete c.reply;
+    if (!text) return json({ error: "Reply is empty." }, 400);
+    const now = new Date().toISOString();
+    c.reply = c.reply ? { ...c.reply, text, editedAt: now } : { text, at: now };
+    await st.setJSON("c/" + id, c);
+    return json({ ok: true });
+  }
+
+  // DELETE ?reply=<comment id>: remove only the admin reply; the comment stays.
+  if (req.method === "DELETE" && new URL(req.url).searchParams.has("reply")) {
+    const id = new URL(req.url).searchParams.get("reply") || "";
+    if (!/^\d{14}-[0-9a-f]{8}$/.test(id)) return json({ error: "Bad comment id." }, 400);
+    const c = await st.get("c/" + id, { type: "json" });
+    if (!c) return json({ error: "Comment not found." }, 404);
+    delete c.reply;
     await st.setJSON("c/" + id, c);
     return json({ ok: true });
   }

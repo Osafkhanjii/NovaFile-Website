@@ -80,6 +80,36 @@
     el.classList.toggle("is-error", !!isError);
   }
 
+  function linkBtn(label, cls) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-link" + (cls ? " " + cls : "");
+    b.textContent = label;
+    return b;
+  }
+
+  /* Ask "are you sure?" in place (no browser dialog): the actions in `bar`
+   * are swapped for "<question> Yes / No" until one is chosen. */
+  function confirmInline(bar, question, yesLabel, onYes) {
+    var saved = Array.prototype.slice.call(bar.childNodes);
+    bar.textContent = "";
+    var q = document.createElement("span");
+    q.className = "confirm-q";
+    q.textContent = question;
+    var yes = linkBtn(yesLabel, "is-danger");
+    var no = linkBtn("Cancel");
+    bar.appendChild(q); bar.appendChild(yes); bar.appendChild(no);
+    function restore() { bar.textContent = ""; saved.forEach(function (n) { bar.appendChild(n); }); }
+    no.addEventListener("click", restore);
+    yes.addEventListener("click", function () { yes.disabled = no.disabled = true; onYes(restore); });
+    no.focus();
+  }
+
+  function authFail(err) {
+    if (err.status === 401) { setSession(null); syncForms(); lockRating(0); msg(loginForm, "Please sign in again.", true); return true; }
+    return false;
+  }
+
   function fmtDate(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return "";
@@ -111,9 +141,16 @@
       head.appendChild(st);
     }
     head.appendChild(time);
+    if (c.edited) {
+      var ed = document.createElement("span");
+      ed.className = "comment-edited";
+      ed.textContent = "(edited)";
+      head.appendChild(ed);
+    }
     var p = document.createElement("p");
     p.textContent = c.text;                    // textContent: never HTML
     li.appendChild(head); li.appendChild(p);
+    if (c.mine) li.appendChild(ownActions(c, li, p));
     if (c.reply && c.reply.text) {
       var rp = document.createElement("div");
       rp.className = "comment-reply";
@@ -128,6 +165,12 @@
       rt.dateTime = c.reply.at;
       rt.textContent = fmtDate(c.reply.at);
       rh.appendChild(rn); rh.appendChild(badge); rh.appendChild(rt);
+      if (c.reply.edited) {
+        var red = document.createElement("span");
+        red.className = "comment-edited";
+        red.textContent = "(edited)";
+        rh.appendChild(red);
+      }
       var rtext = document.createElement("p");
       rtext.textContent = c.reply.text;
       rp.appendChild(rh); rp.appendChild(rtext);
@@ -136,12 +179,75 @@
     return li;
   }
 
+  /* Edit / Delete on the visitor's own comment. */
+  function ownActions(c, li, p) {
+    var bar = document.createElement("div");
+    bar.className = "comment-actions-own";
+    var edit = linkBtn("Edit");
+    var del = linkBtn("Delete", "is-danger");
+    var status = document.createElement("span");
+    status.className = "comment-msg";
+    bar.appendChild(edit); bar.appendChild(del); bar.appendChild(status);
+
+    edit.addEventListener("click", function () {
+      var s = getSession();
+      if (!s) return;
+      var ta = document.createElement("textarea");
+      ta.className = "comment-edit";
+      ta.maxLength = 1000;
+      ta.value = c.text;
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn btn-primary btn-sm";
+      save.textContent = "Save changes";
+      var cancel = linkBtn("Cancel");
+      var row = document.createElement("div");
+      row.className = "comment-actions-own";
+      row.appendChild(save); row.appendChild(cancel);
+      p.hidden = true; bar.hidden = true;
+      li.insertBefore(ta, bar); li.insertBefore(row, bar);
+      ta.focus();
+      function close() { ta.remove(); row.remove(); p.hidden = false; bar.hidden = false; }
+      cancel.addEventListener("click", close);
+      save.addEventListener("click", function () {
+        if (ta.value.trim() === c.text) { close(); return; }
+        save.disabled = true;
+        api("/api/comments?id=" + encodeURIComponent(c.id), { method: "PATCH", token: s.token, body: { text: ta.value } })
+          .then(load)
+          .catch(function (err) {
+            save.disabled = false;
+            if (authFail(err)) return;
+            status.classList.add("is-error");
+            status.textContent = err.message;
+            close();
+          });
+      });
+    });
+
+    del.addEventListener("click", function () {
+      confirmInline(bar, "Delete this comment?", "Yes, delete", function (restore) {
+        var s = getSession();
+        if (!s) return;
+        api("/api/comments?id=" + encodeURIComponent(c.id), { method: "DELETE", token: s.token })
+          .then(load)
+          .catch(function (err) {
+            restore();
+            if (authFail(err)) return;
+            status.classList.add("is-error");
+            status.textContent = err.message;
+          });
+      });
+    });
+    return bar;
+  }
+
   function setCount(n) {
     countEl.textContent = n === 1 ? "1 comment" : n + " comments";
   }
 
   function load() {
-    api("/api/comments").then(function (data) {
+    var ses = getSession();
+    api("/api/comments", { token: ses ? ses.token : "" }).then(function (data) {
       listEl.textContent = "";
       data.comments.forEach(function (c) { listEl.appendChild(renderComment(c)); });
       if (!data.comments.length) {
@@ -166,22 +272,62 @@
   var ratingCountEl = box.querySelector("[data-rating-count]");
   var rateEl = box.querySelector("[data-rating-input]");
   var rateMsg = box.querySelector("[data-rating-msg]");
-  var myRating = 0;
-  var locked = false;
+  var rateActions = document.createElement("span");
+  rateActions.className = "comment-actions-own";
+  rateMsg.parentNode.appendChild(rateActions);
+  var rateNote = box.querySelector("[data-rating-note]");
+  var myRating = 0;      // saved rating (0 = none)
+  var editing = false;   // true while choosing a new value for an existing rating
+  var pending = 0;       // value picked while editing, not saved yet
+  var busy = false;
 
+  function canPick() { return !busy && (myRating === 0 || editing); }
+
+  function setNote(t) { if (rateNote) rateNote.textContent = t; }
+
+  /* Draw the rating area for the current state. */
   function lockRating(v) {
     myRating = v;
-    locked = v > 0;
-    rateEl.classList.toggle("is-locked", locked);
-    rateEl.setAttribute("aria-readonly", locked ? "true" : "false");
-    var note = box.querySelector("[data-rating-note]");
-    if (note) note.textContent = locked
-      ? "You can rate only once. You can comment as often as you like."
-      : "Click a star to rate (half stars allowed). You can rate only once. You can comment as often as you like.";
-    paintInput(v);
-    if (locked) {
-      rateMsg.classList.remove("is-error");
-      rateMsg.textContent = "You rated " + v + " / 5. Thank you!";
+    editing = false;
+    pending = 0;
+    renderRating();
+  }
+
+  function renderRating() {
+    var picking = canPick();
+    rateEl.classList.toggle("is-locked", !picking);
+    rateEl.setAttribute("aria-readonly", picking ? "false" : "true");
+    paintInput(editing && pending ? pending : myRating);
+    rateActions.textContent = "";
+    rateMsg.classList.remove("is-error");
+    if (!getSession()) { rateMsg.textContent = ""; return; }
+    if (myRating && !editing) {
+      rateMsg.textContent = "You rated " + myRating + " / 5.";
+      var change = linkBtn("Change rating");
+      var remove = linkBtn("Remove rating", "is-danger");
+      rateActions.appendChild(change); rateActions.appendChild(remove);
+      change.addEventListener("click", function () { editing = true; pending = myRating; renderRating(); rateEl.focus(); });
+      remove.addEventListener("click", function () {
+        confirmInline(rateActions, "Remove your rating?", "Yes, remove", function (restore) {
+          sendRating("DELETE", null, restore);
+        });
+      });
+      setNote("Made a mistake? Use Change rating or Remove rating. You can comment as often as you like.");
+    } else if (editing) {
+      rateMsg.textContent = pending ? "New rating: " + pending + " / 5" : "";
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn btn-primary btn-sm";
+      save.textContent = "Save rating";
+      save.disabled = !pending || pending === myRating;
+      var cancel = linkBtn("Cancel");
+      rateActions.appendChild(save); rateActions.appendChild(cancel);
+      save.addEventListener("click", function () { sendRating("PUT", pending); });
+      cancel.addEventListener("click", function () { lockRating(myRating); });
+      setNote("Click the stars to pick a new rating (half stars allowed), then press Save rating.");
+    } else {
+      rateMsg.textContent = "";
+      setNote("Click a star to rate (half stars allowed). You can change or remove it later. You can comment as often as you like.");
     }
   }
 
@@ -211,43 +357,55 @@
     api("/api/ratings", { token: s ? s.token : "" }).then(function (d) {
       showSummary(d);
       lockRating(d.mine || 0);
-      if (!locked) rateMsg.textContent = "";
     }).catch(function () {});
   }
 
-  function saveRating(v) {
-    if (locked) return;
+  /* POST = first rating, PUT = change, DELETE = remove. */
+  function sendRating(method, v, onFail) {
     var s = getSession();
     if (!s) { syncForms(); return; }
-    paintInput(v);
+    busy = true;
     rateMsg.classList.remove("is-error");
     rateMsg.textContent = "Saving…";
-    api("/api/ratings", { method: "POST", token: s.token, body: { stars: v } }).then(function (d) {
-      showSummary(d);
-      lockRating(d.mine);
-      load();
-    }).catch(function (err) {
-      paintInput(myRating);
-      if (err.status === 409) { loadRatings(); return; }
-      if (err.status === 401) { setSession(null); syncForms(); msg(loginForm, "Please sign in again.", true); return; }
-      rateMsg.classList.add("is-error");
-      rateMsg.textContent = err.message === "offline" ? "Rating is not available right now." : err.message;
-    });
+    api("/api/ratings", { method: method, token: s.token, body: v ? { stars: v } : undefined })
+      .then(function (d) {
+        busy = false;
+        showSummary(d);
+        lockRating(d.mine || 0);
+        if (method === "DELETE") rateMsg.textContent = "Your rating was removed.";
+        load();
+      }).catch(function (err) {
+        busy = false;
+        if (onFail) onFail();
+        if (authFail(err)) return;
+        if (err.status === 409 || err.status === 404) { loadRatings(); return; }
+        renderRating();
+        rateMsg.classList.add("is-error");
+        rateMsg.textContent = err.message === "offline" ? "Rating is not available right now." : err.message;
+      });
   }
 
-  rateEl.addEventListener("mousemove", function (e) { if (!locked) paintInput(valueAt(e)); });
-  rateEl.addEventListener("mouseleave", function () { paintInput(myRating); });
-  rateEl.addEventListener("click", function (e) { saveRating(valueAt(e)); });
+  function pick(v) {
+    if (!canPick()) return;
+    if (!getSession()) { syncForms(); return; }
+    if (editing) { pending = v; renderRating(); return; }   // change: needs Save
+    paintInput(v);
+    sendRating("POST", v);                                   // first rating
+  }
+
+  rateEl.addEventListener("mousemove", function (e) { if (canPick()) paintInput(valueAt(e)); });
+  rateEl.addEventListener("mouseleave", function () { paintInput(editing && pending ? pending : myRating); });
+  rateEl.addEventListener("click", function (e) { pick(valueAt(e)); });
   rateEl.addEventListener("keydown", function (e) {
-    if (locked) return;
-    var v = myRating;
+    if (!canPick()) return;
+    var v = editing ? pending : myRating;
     if (e.key === "ArrowRight" || e.key === "ArrowUp") v = Math.min(5, (v || 0) + 0.5);
     else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v = Math.max(0.5, (v || 1) - 0.5);
     else if (e.key === "Home") v = 0.5;
     else if (e.key === "End") v = 5;
     else return;
     e.preventDefault();
-    saveRating(v);
+    pick(v);
   });
 
   function syncForms() {
@@ -265,6 +423,7 @@
       .then(function (data) {
         setSession(data);
         loadRatings();
+        load();
         msg(loginForm, "");
         syncForms();
         postForm.elements.text.focus();
@@ -312,7 +471,7 @@
   signOut.addEventListener("click", function () {
     setSession(null);
     lockRating(0);
-    rateMsg.textContent = "";
+    load();
     try { google.accounts.id.disableAutoSelect(); } catch (e) {}
     syncForms();
   });
