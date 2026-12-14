@@ -138,8 +138,13 @@ export async function listKeys(st, prefix) {
  * Google's tokeninfo endpoint checks its signature and expiry; we then
  * check it was issued for our client ID and that the email is verified.
  * Env var: GOOGLE_CLIENT_ID (OAuth 2.0 Web client ID). */
+/* Public OAuth Web client ID (Google Cloud project "NovaFile Website").
+ * Client IDs are not secret; GOOGLE_CLIENT_ID overrides it if set. */
+export const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID || "923466049358-mrh3opehhhauug73vpm2a9204rigedi7.apps.googleusercontent.com";
+
 export async function verifyGoogle(credential) {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = GOOGLE_CLIENT_ID;
   if (!clientId) throw Object.assign(new Error("Google sign-in is not configured."), { status: 503 });
   if (typeof credential !== "string" || credential.length < 100 || credential.length > 4096) return null;
   const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential));

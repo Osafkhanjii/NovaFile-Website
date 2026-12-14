@@ -75,7 +75,7 @@ Set these two environment variables in Netlify
 | Variable | Value |
 |---|---|
 | `ADMIN_PASSWORD` | The admin password (at least 8 characters). Only this password opens the dashboard. |
-| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client ID from Google Cloud Console. Its authorized JavaScript origins must include the site URL. |
+| `GOOGLE_CLIENT_ID` | Optional. Overrides the built-in OAuth Web client ID (Google Cloud project "NovaFile Website"). Its authorized JavaScript origins must include the site URL. |
 
 Local test: put the variables in a `.env` file (git-ignored), run
 `npm install`, then `netlify dev`.
