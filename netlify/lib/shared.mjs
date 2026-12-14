@@ -10,7 +10,7 @@
  * once on the server and kept in the store (meta/session-secret); the env
  * var SESSION_SECRET overrides it if set. Env vars on Netlify
  * (Site configuration > Environment variables):
- *   ADMIN_PASSWORD    the only password that opens the admin dashboard
+ *   ADMIN_PASSWORD    optional; overrides the built-in admin password hash
  *   GOOGLE_CLIENT_ID  OAuth Web client ID used for Google sign-in
  */
 import { getStore } from "@netlify/blobs";
@@ -110,6 +110,27 @@ export function bearer(req) {
 export async function requireAdmin(req) {
   const t = await verify(bearer(req));
   return t && t.role === "admin" ? t : null;
+}
+
+/* ---------- admin access ----------
+ * Only hashes live in this (public) repository. The password and the
+ * secret admin address are kept by the owner in a local, git-ignored file.
+ * ADMIN_PASSWORD (env var) overrides the built-in password hash if set. */
+const ADMIN_PW_SALT = "1896f9a455528ca05d09d785d21ca3e7";
+const ADMIN_PW_HASH = "53bfac68765eefb63afd92153bf8e3e93d3a9b31e169f8dca55ee36aa59d2bd7";
+const ADMIN_PATH_HASH = "e6aed1eca267330d3262bce072bbd36b43b98d6d152797275a89d5b33b8c775a";
+
+export function checkAdminPassword(given) {
+  if (typeof given !== "string" || !given || given.length > 200) return false;
+  if (process.env.ADMIN_PASSWORD) return safeEqual(given, process.env.ADMIN_PASSWORD);
+  const got = crypto.scryptSync(given, Buffer.from(ADMIN_PW_SALT, "hex"), 32, { N: 16384, r: 8, p: 1 });
+  return crypto.timingSafeEqual(got, Buffer.from(ADMIN_PW_HASH, "hex"));
+}
+
+export function isAdminPath(slug) {
+  if (typeof slug !== "string" || !/^[0-9a-f]{32}$/.test(slug)) return false;
+  const got = crypto.createHash("sha256").update(slug).digest();
+  return crypto.timingSafeEqual(got, Buffer.from(ADMIN_PATH_HASH, "hex"));
 }
 
 export function safeEqual(a, b) {

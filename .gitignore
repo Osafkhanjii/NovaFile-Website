@@ -6,3 +6,6 @@ Thumbs.db
 node_modules/
 .netlify/
 .env
+
+# Admin access (local only, never commit)
+ADMIN-ACCESS.txt

@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+/* Admin dashboard HTML. Served only by netlify/functions/admin-page.mjs
+ * at the secret address; there is no public admin.html. */
+export const ADMIN_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,8 +8,8 @@
   <title>Admin — NovaFile</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/assets/css/style.css">
   <script>
     try { if (localStorage.getItem("nf-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
   </script>
@@ -15,8 +17,8 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/img/logo-64.png" alt="" width="28" height="28">
+      <a class="brand" href="/">
+        <img src="/assets/img/logo-64.png" alt="" width="28" height="28">
         NovaFile
       </a>
     </div>
@@ -86,6 +88,7 @@
     </section>
   </main>
 
-  <script src="assets/js/admin.js"></script>
+  <script src="/assets/js/admin.js"></script>
 </body>
 </html>
+`;

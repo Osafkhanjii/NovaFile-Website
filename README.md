@@ -65,7 +65,7 @@ The site runs on Netlify so it can use serverless functions
   Google accounts can comment. Only the name is shown publicly.
 - **Download tracking**: every click on a download button is recorded.
   Signed-in visitors are recorded by name and email; others count as anonymous.
-- **Admin dashboard**: `/admin.html`, not linked anywhere. It shows the download
+- **Admin dashboard**: served by a function at a secret address (only its SHA-256 is in the code; `/admin` is a 404). The owner keeps the address and password in the git-ignored `ADMIN-ACCESS.txt`. It shows the download
   totals, users, sign-ins and comments, and comments can be deleted there.
   The public pages no longer show any download count.
 
@@ -74,7 +74,7 @@ Set these two environment variables in Netlify
 
 | Variable | Value |
 |---|---|
-| `ADMIN_PASSWORD` | The admin password (at least 8 characters). Only this password opens the dashboard. |
+| `ADMIN_PASSWORD` | Optional. Overrides the built-in admin password (only its scrypt hash is in the code). |
 | `GOOGLE_CLIENT_ID` | Optional. Overrides the built-in OAuth Web client ID (Google Cloud project "NovaFile Website"). Its authorized JavaScript origins must include the site URL. |
 
 Local test: put the variables in a `.env` file (git-ignored), run
