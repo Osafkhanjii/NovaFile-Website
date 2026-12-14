@@ -757,3 +757,22 @@ kbd {
 .rating-average { font-size: 2rem; font-weight: 700; line-height: 1; }
 .rating-input-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
 .rating-input-row > span:first-child { font-weight: 600; }
+
+/* Rating already given: read-only */
+.stars-input.is-locked { cursor: default; }
+/* Admin reply under a comment */
+.comment-reply {
+  margin: 10px 0 0 40px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.comment-reply p { margin: 0; }
+.admin-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: #fff; background: var(--accent-btn); border-radius: 999px; padding: 2px 8px;
+}
+.reply-box textarea { width: 100%; min-height: 70px; margin: 6px 0; font: inherit; padding: 8px;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.reply-current { color: var(--text-2); white-space: pre-wrap; margin-bottom: 4px; }

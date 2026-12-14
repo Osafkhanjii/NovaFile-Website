@@ -1,14 +1,29 @@
 /* Admin dashboard data (admin token required).
  * GET    /api/admin/data           -> totals, users, recent logins, downloads, comments
  * DELETE /api/admin/data?comment=ID -> remove one comment
- * DELETE /api/admin/data?rating=EMAIL -> remove one rating */
-import { store, json, requireAdmin, listKeys, getMany, allRatings, summary, cleanEmail } from "../lib/shared.mjs";
+ * DELETE /api/admin/data?rating=EMAIL -> remove one rating
+ * POST   /api/admin/data?reply=ID {text} -> reply to a comment (empty text removes it) */
+import { store, json, requireAdmin, listKeys, getMany, allRatings, summary, cleanEmail, cleanText, readBody } from "../lib/shared.mjs";
 
 const RECENT = 300;
 
 export default async (req) => {
   if (!(await requireAdmin(req))) return json({ error: "Admin sign-in required." }, 401);
   const st = store();
+
+  // POST ?reply=<comment id> {text}: set (or, with empty text, remove) the admin reply.
+  if (req.method === "POST" && new URL(req.url).searchParams.has("reply")) {
+    const id = new URL(req.url).searchParams.get("reply") || "";
+    if (!/^\d{14}-[0-9a-f]{8}$/.test(id)) return json({ error: "Bad comment id." }, 400);
+    const c = await st.get("c/" + id, { type: "json" });
+    if (!c) return json({ error: "Comment not found." }, 404);
+    const b = await readBody(req);
+    const text = cleanText(b && b.text, 2000);
+    if (text) c.reply = { text, at: new Date().toISOString() };
+    else delete c.reply;
+    await st.setJSON("c/" + id, c);
+    return json({ ok: true });
+  }
 
   if (req.method === "DELETE" && new URL(req.url).searchParams.has("rating")) {
     const email = cleanEmail(new URL(req.url).searchParams.get("rating"));

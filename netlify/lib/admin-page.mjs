@@ -86,7 +86,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
           <div class="admin-block">
             <h2>Comments <span class="muted" data-n="comments"></span></h2>
             <div class="table-wrap"><table>
-              <thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Comment</th><th></th></tr></thead>
+              <thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Comment</th><th>Your reply</th><th></th></tr></thead>
               <tbody data-rows="comments"></tbody>
             </table></div>
           </div>

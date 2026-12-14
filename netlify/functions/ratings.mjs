@@ -1,6 +1,6 @@
 /* GET  /api/ratings            -> {average, count, mine}  (mine only with a Bearer token)
  * POST /api/ratings {stars}    -> signed-in (Google) visitors only; 0.5..5 in half steps.
- * One rating per account: rating again replaces the earlier one. */
+ * One rating per account: once given it cannot be changed (only the admin can delete it). */
 import { store, json, readBody, verify, bearer, allRatings, summary } from "../lib/shared.mjs";
 
 export default async (req) => {
@@ -22,9 +22,13 @@ export default async (req) => {
       return json({ error: "Rating must be between 0.5 and 5 stars." }, 400);
     }
     const key = "r/" + user.email;
-    const old = await st.get(key, { type: "json" });
     const now = new Date().toISOString();
-    await st.setJSON(key, { email: user.email, name: user.name, stars, at: now, firstAt: (old && old.firstAt) || now });
+    // One rating per account, ever: onlyIfNew makes a second write fail.
+    const res = await st.setJSON(key, { email: user.email, name: user.name, stars, at: now }, { onlyIfNew: true });
+    if (res && res.modified === false) {
+      const old = await st.get(key, { type: "json" });
+      return json({ error: "You have already rated NovaFile.", mine: old ? old.stars : 0 }, 409);
+    }
     const list = await allRatings(st);
     return json({ ...summary(list), mine: stars });
   }

@@ -114,6 +114,25 @@
     var p = document.createElement("p");
     p.textContent = c.text;                    // textContent: never HTML
     li.appendChild(head); li.appendChild(p);
+    if (c.reply && c.reply.text) {
+      var rp = document.createElement("div");
+      rp.className = "comment-reply";
+      var rh = document.createElement("div");
+      rh.className = "comment-head";
+      var rn = document.createElement("strong");
+      rn.textContent = "NovaFile";
+      var badge = document.createElement("span");
+      badge.className = "admin-badge";
+      badge.textContent = "Admin";
+      var rt = document.createElement("time");
+      rt.dateTime = c.reply.at;
+      rt.textContent = fmtDate(c.reply.at);
+      rh.appendChild(rn); rh.appendChild(badge); rh.appendChild(rt);
+      var rtext = document.createElement("p");
+      rtext.textContent = c.reply.text;
+      rp.appendChild(rh); rp.appendChild(rtext);
+      li.appendChild(rp);
+    }
     return li;
   }
 
@@ -148,6 +167,23 @@
   var rateEl = box.querySelector("[data-rating-input]");
   var rateMsg = box.querySelector("[data-rating-msg]");
   var myRating = 0;
+  var locked = false;
+
+  function lockRating(v) {
+    myRating = v;
+    locked = v > 0;
+    rateEl.classList.toggle("is-locked", locked);
+    rateEl.setAttribute("aria-readonly", locked ? "true" : "false");
+    var note = box.querySelector("[data-rating-note]");
+    if (note) note.textContent = locked
+      ? "You can rate only once. You can comment as often as you like."
+      : "Click a star to rate (half stars allowed). You can rate only once. You can comment as often as you like.";
+    paintInput(v);
+    if (locked) {
+      rateMsg.classList.remove("is-error");
+      rateMsg.textContent = "You rated " + v + " / 5. Thank you!";
+    }
+  }
 
   function showSummary(d) {
     avgEl.textContent = d.count ? d.average.toFixed(1) : "\u2013";
@@ -174,34 +210,36 @@
     var s = getSession();
     api("/api/ratings", { token: s ? s.token : "" }).then(function (d) {
       showSummary(d);
-      myRating = d.mine || 0;
-      paintInput(myRating);
+      lockRating(d.mine || 0);
+      if (!locked) rateMsg.textContent = "";
     }).catch(function () {});
   }
 
   function saveRating(v) {
+    if (locked) return;
     var s = getSession();
     if (!s) { syncForms(); return; }
     paintInput(v);
     rateMsg.classList.remove("is-error");
     rateMsg.textContent = "Saving…";
     api("/api/ratings", { method: "POST", token: s.token, body: { stars: v } }).then(function (d) {
-      myRating = d.mine;
       showSummary(d);
-      rateMsg.textContent = "Thanks — you rated " + v + " / 5.";
+      lockRating(d.mine);
       load();
     }).catch(function (err) {
       paintInput(myRating);
+      if (err.status === 409) { loadRatings(); return; }
       if (err.status === 401) { setSession(null); syncForms(); msg(loginForm, "Please sign in again.", true); return; }
       rateMsg.classList.add("is-error");
       rateMsg.textContent = err.message === "offline" ? "Rating is not available right now." : err.message;
     });
   }
 
-  rateEl.addEventListener("mousemove", function (e) { paintInput(valueAt(e)); });
+  rateEl.addEventListener("mousemove", function (e) { if (!locked) paintInput(valueAt(e)); });
   rateEl.addEventListener("mouseleave", function () { paintInput(myRating); });
   rateEl.addEventListener("click", function (e) { saveRating(valueAt(e)); });
   rateEl.addEventListener("keydown", function (e) {
+    if (locked) return;
     var v = myRating;
     if (e.key === "ArrowRight" || e.key === "ArrowUp") v = Math.min(5, (v || 0) + 0.5);
     else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v = Math.max(0.5, (v || 1) - 0.5);
@@ -273,8 +311,7 @@
 
   signOut.addEventListener("click", function () {
     setSession(null);
-    myRating = 0;
-    paintInput(0);
+    lockRating(0);
     rateMsg.textContent = "";
     try { google.accounts.id.disableAutoSelect(); } catch (e) {}
     syncForms();

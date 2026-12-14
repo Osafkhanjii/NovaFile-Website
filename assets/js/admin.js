@@ -121,8 +121,45 @@
         call("DELETE", "/api/admin/data?comment=" + encodeURIComponent(c.id))
           .then(load).catch(fail);
       });
-      return [when(c.at), c.name, c.email, c.text, del];
+      return [when(c.at), c.name, c.email, c.text, replyCell(c), del];
     }, 3);
+  }
+
+  /* Reply to a comment: shown publicly under it as "NovaFile · Admin". */
+  function replyCell(c) {
+    var box = document.createElement("div");
+    box.className = "reply-box";
+    var cur = document.createElement("div");
+    cur.className = "reply-current";
+    cur.textContent = c.reply && c.reply.text ? c.reply.text : "";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-link";
+    btn.style.marginLeft = "0";
+    btn.textContent = c.reply && c.reply.text ? "Edit reply" : "Reply";
+    box.appendChild(cur);
+    box.appendChild(btn);
+    btn.addEventListener("click", function () {
+      btn.hidden = true;
+      var ta = document.createElement("textarea");
+      ta.maxLength = 2000;
+      ta.value = c.reply && c.reply.text ? c.reply.text : "";
+      ta.placeholder = "Write your reply (leave empty and save to remove it)";
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn btn-primary";
+      save.style.padding = "6px 14px";
+      save.textContent = "Save reply";
+      save.addEventListener("click", function () {
+        save.disabled = true;
+        call("POST", "/api/admin/data?reply=" + encodeURIComponent(c.id), { text: ta.value })
+          .then(load).catch(fail);
+      });
+      box.appendChild(ta);
+      box.appendChild(save);
+      ta.focus();
+    });
+    return box;
   }
 
   function show(signedIn) {

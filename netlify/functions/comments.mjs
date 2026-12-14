@@ -12,7 +12,7 @@ export default async (req) => {
     const keys = (await listKeys(st, "c/")).reverse().slice(0, SHOW);
     const [list, ratings] = await Promise.all([getMany(st, keys), allRatings(st)]);
     const stars = new Map(ratings.map((r) => [r.email, r.stars]));
-    return json({ comments: list.map((c) => ({ id: c.id, name: c.name, text: c.text, at: c.at, stars: stars.get(c.email) || 0 })) });
+    return json({ comments: list.map((c) => ({ id: c.id, name: c.name, text: c.text, at: c.at, stars: stars.get(c.email) || 0, reply: c.reply ? { text: c.reply.text, at: c.reply.at } : null })) });
   }
 
   if (req.method === "POST") {
