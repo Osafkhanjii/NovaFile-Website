@@ -253,6 +253,67 @@
         </div>
       </div>
     </section>
+    <section id="safe-install" aria-labelledby="safe-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Installing safely</p>
+          <h2 id="safe-heading">&ldquo;Windows protected your PC&rdquo;? Here is why, and how to continue</h2>
+          <p>
+            NovaFile is a new app and does not have a paid code-signing certificate yet, so Windows
+            shows <em>Unknown publisher</em> the first time you run the installer. This is a
+            <strong>reputation notice for new apps</strong>, not a virus warning. NovaFile has been
+            submitted to Microsoft for review; once Windows recognizes it, this screen goes away.
+          </p>
+        </div>
+
+        <ul class="safe-facts">
+          <li><strong>No ads, no tracking, no bundled software.</strong> The app&rsquo;s only network use is the optional update check over HTTPS.</li>
+          <li><strong>Per-user install.</strong> No administrator rights are requested, and it uninstalls cleanly from <em>Settings &rarr; Apps</em>.</li>
+          <li><strong>Check the file yourself.</strong> The SHA-256 fingerprint of the installer is listed on the <a href="download.html#prompt-heading">Download page</a>.</li>
+        </ul>
+
+        <ol class="safe-steps">
+          <li class="safe-step">
+            <div class="shot shot-browser" aria-hidden="true">
+              <div class="shot-bar"><span></span><span></span><span></span></div>
+              <div class="shot-dl">
+                <div class="shot-dl-icon">&#x2B07;</div>
+                <div>
+                  <div class="shot-dl-name">NovaFile-Setup-<span data-version>1.6.3</span>.exe</div>
+                  <div class="shot-dl-note">isn&rsquo;t commonly downloaded. Make sure you trust it before you open it.</div>
+                  <div class="shot-dl-actions"><span class="shot-btn">Delete</span><span class="shot-btn shot-hl">Keep</span></div>
+                </div>
+              </div>
+            </div>
+            <h3><span class="safe-num">1</span><span>If your browser asks, choose <em>Keep</em></span></h3>
+            <p>Some browsers flag new downloads. Choose <strong>Keep</strong> (in Edge: <em>&hellip; &rarr; Keep &rarr; Keep anyway</em>). Then open the file.</p>
+          </li>
+
+          <li class="safe-step">
+            <div class="shot shot-ss" aria-hidden="true">
+              <div class="shot-ss-title">Windows protected your PC</div>
+              <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>
+              <span class="shot-link shot-hl">More info</span>
+              <div class="shot-ss-actions"><span class="shot-btn">Don&rsquo;t run</span></div>
+            </div>
+            <h3><span class="safe-num">2</span><span>Click <em>More info</em></span></h3>
+            <p>The blue window appears when you open the installer. Click the small <strong>More info</strong> link under the text.</p>
+          </li>
+
+          <li class="safe-step">
+            <div class="shot shot-ss" aria-hidden="true">
+              <div class="shot-ss-title">Windows protected your PC</div>
+              <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>
+              <p class="shot-ss-meta">App: NovaFile-Setup-<span data-version>1.6.3</span>.exe<br>Publisher: Unknown publisher</p>
+              <div class="shot-ss-actions"><span class="shot-btn shot-hl">Run anyway</span><span class="shot-btn">Don&rsquo;t run</span></div>
+            </div>
+            <h3><span class="safe-num">3</span><span>Click <em>Run anyway</em></span></h3>
+            <p>Check that the app name is <strong>NovaFile-Setup</strong>, then click <strong>Run anyway</strong>. The installer starts; no admin prompt follows.</p>
+          </li>
+        </ol>
+        <p class="muted safe-foot">Only download NovaFile from this website. The screens above are simplified illustrations; the exact look depends on your Windows and browser version.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
