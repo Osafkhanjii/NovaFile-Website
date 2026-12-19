@@ -52,6 +52,24 @@ export const ADMIN_HTML = `<!DOCTYPE html>
           <div class="admin-stats" data-stats></div>
 
           <div class="admin-block">
+            <h2>App users</h2>
+            <p class="muted" data-usage-msg>Each copy of the app is counted once. Days are in UTC.</p>
+            <div class="admin-stats" data-usage-stats></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>App version</th><th>Users</th></tr></thead>
+              <tbody data-rows="appversions"></tbody>
+            </table></div>
+          </div>
+
+          <div class="admin-block">
+            <h2>Recent app users <span class="muted" data-n="appusers"></span></h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Anonymous ID</th><th>First used</th><th>Last used</th><th>Days used</th><th>Version</th></tr></thead>
+              <tbody data-rows="appusers"></tbody>
+            </table></div>
+          </div>
+
+          <div class="admin-block">
             <h2>Users <span class="muted" data-n="users"></span></h2>
             <div class="table-wrap"><table>
               <thead><tr><th>Name</th><th>Email</th><th>First sign-in</th><th>Last sign-in</th><th>Sign-ins</th><th>Downloads</th></tr></thead>

@@ -63,6 +63,41 @@
 
   var SOURCE = { main: "GitHub", mirror: "Website mirror", zip: "ZIP" };
 
+  function statBoxes(selector, stats) {
+    var box = document.querySelector(selector);
+    box.textContent = "";
+    stats.forEach(function (s) {
+      var div = document.createElement("div");
+      div.className = "admin-stat";
+      var b = document.createElement("b"); b.textContent = String(s[0]);
+      var sp = document.createElement("span"); sp.textContent = s[1];
+      div.appendChild(b); div.appendChild(sp); box.appendChild(div);
+    });
+  }
+
+  /* App users (anonymous usage count). Loaded on its own, so a failure
+   * here only shows a note in this block. */
+  function loadUsage() {
+    var note = document.querySelector("[data-usage-msg]");
+    return call("GET", "/api/admin/usage").then(function (d) {
+      var t = d.totals;
+      note.textContent = "Each copy of the app is counted once. Days are in UTC.";
+      statBoxes("[data-usage-stats]", [
+        [t.users, "Total app users"],
+        [t.newToday, "New today"],
+        [t.new7, "New in 7 days"],
+        [t.new30, "New in 30 days"],
+        [t.activeToday, "Active today"],
+        [t.active7, "Active in 7 days"],
+        [t.active30, "Active in 30 days"]
+      ]);
+      fill("appversions", d.versions, function (v) { return [v.version, v.users]; });
+      fill("appusers", d.users, function (u) {
+        return [u.id, when(u.firstSeen), when(u.lastSeen), u.days, u.version];
+      });
+    }).catch(function (e) { note.textContent = "Could not load app users: " + e.message; });
+  }
+
   function render(d) {
     var t = d.totals;
     var stats = [
@@ -74,15 +109,7 @@
       [t.comments, "Comments"],
       [t.ratings ? t.averageRating.toFixed(1) + " \u2605" : "\u2013", "Average rating (" + (t.ratings || 0) + ")"]
     ];
-    var box = document.querySelector("[data-stats]");
-    box.textContent = "";
-    stats.forEach(function (s) {
-      var div = document.createElement("div");
-      div.className = "admin-stat";
-      var b = document.createElement("b"); b.textContent = String(s[0]);
-      var sp = document.createElement("span"); sp.textContent = s[1];
-      div.appendChild(b); div.appendChild(sp); box.appendChild(div);
-    });
+    statBoxes("[data-stats]", stats);
 
     fill("users", d.users, function (u) {
       return [u.name, u.email, when(u.firstLogin), when(u.lastLogin), u.logins || 0, u.downloads || 0];
@@ -221,7 +248,7 @@
   }
 
   function load() {
-    return call("GET", "/api/admin/data").then(function (d) { show(true); render(d); }).catch(fail);
+    return call("GET", "/api/admin/data").then(function (d) { show(true); render(d); loadUsage(); }).catch(fail);
   }
 
   loginForm.addEventListener("submit", function (e) {

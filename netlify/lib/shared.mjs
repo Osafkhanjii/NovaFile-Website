@@ -5,6 +5,7 @@
  *   l/<time>-<rand>    login event  {email, name, at, country}
  *   d/<time>-<rand>    download     {email|null, name|null, file, kind, at, country}
  *   c/<time>-<rand>    comment      {id, email, name, text, at}
+ *   i/<random id>      app user     {id, firstSeen, lastSeen, version, days}
  *
  * Sessions are stateless HMAC-signed tokens. The signing key is generated
  * once on the server and kept in the store (meta/session-secret); the env

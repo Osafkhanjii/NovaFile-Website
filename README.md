@@ -65,6 +65,9 @@ The site runs on Netlify so it can use serverless functions
   Google accounts can comment. Only the name is shown publicly.
 - **Download tracking**: every click on a download button is recorded.
   Signed-in visitors are recorded by name and email; others count as anonymous.
+- **App usage count**: the app sends a random ID and its version once a day to
+  `/api/usage`. One record per ID, so nobody is counted twice. The dashboard
+  shows total, new and active users and the versions in use.
 - **Admin dashboard**: served by a function at a secret address (only its SHA-256 is in the code; `/admin` is a 404). The owner keeps the address and password in the git-ignored `ADMIN-ACCESS.txt`. It shows the download
   totals, users, sign-ins and comments, and comments can be deleted there.
   The public pages no longer show any download count.
