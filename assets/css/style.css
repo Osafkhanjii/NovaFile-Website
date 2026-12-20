@@ -367,6 +367,15 @@ section + section { border-top: 1px solid var(--border-soft); }
   object-fit: cover;
 }
 
+.card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* one feature across the whole grid */
+.card-wide { grid-column: 1 / -1; }
+
 .feature-list { display: grid; gap: 36px; }
 .feature-list .card { padding: 0; overflow: hidden; }
 .feature-list .card-media { margin: 0; border-radius: 0; }
@@ -396,7 +405,8 @@ section + section { border-top: 1px solid var(--border-soft); }
   background: rgba(5, 8, 12, 0.88);
   cursor: zoom-out;
 }
-.media-lightbox video {
+.media-lightbox video,
+.media-lightbox img {
   width: min(96vw, calc(94vh * 16 / 9));
   height: auto;
   border-radius: var(--radius);

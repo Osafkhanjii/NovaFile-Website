@@ -133,22 +133,31 @@
   }
 
   /* ---------- Click a demo clip to see it larger ---------- */
-  demos.forEach(function (v) {
+  demos.forEach(enlarge);
+  document.querySelectorAll("[data-feature-gif]").forEach(enlarge);
+  function enlarge(v) {
     v.addEventListener("click", function () {
       if (v.controls) return;                  // reduced motion: native controls handle clicks
       var box = document.createElement("div");
       box.className = "media-lightbox";
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-modal", "true");
-      box.setAttribute("aria-label", (v.getAttribute("aria-label") || "Demo") + " (click or press Escape to close)");
+      box.setAttribute("aria-label", (v.getAttribute("aria-label") || v.alt || "Demo") + " (click or press Escape to close)");
       box.tabIndex = -1;
-      var big = document.createElement("video");
-      big.muted = true;
-      big.loop = true;
-      big.autoplay = true;
-      big.playsInline = true;
-      big.poster = v.poster;
-      big.src = v.currentSrc || v.querySelector("source").src;
+      var big;
+      if (v.tagName === "IMG") {
+        big = document.createElement("img");
+        big.alt = v.alt;
+        big.src = v.currentSrc || v.src;
+      } else {
+        big = document.createElement("video");
+        big.muted = true;
+        big.loop = true;
+        big.autoplay = true;
+        big.playsInline = true;
+        big.poster = v.poster;
+        big.src = v.currentSrc || v.querySelector("source").src;
+      }
       box.appendChild(big);
       function close() {
         document.removeEventListener("keydown", onKey);
@@ -161,7 +170,7 @@
       document.body.appendChild(box);
       box.focus();
     });
-  });
+  }
 
   /* ---------- Day / night theme ----------
    * Light is the default. The choice is remembered (localStorage) and
