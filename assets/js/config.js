@@ -7,7 +7,7 @@
  *   instead of a dead link.
  */
 window.NOVA_CONFIG = {
-  version: "1.8.0",
+  version: "1.8.1",
   /* The installer is shipped in website/downloads/, so the button works
    * out of the box on any host. To serve it from release hosting instead,
    * put an absolute URL here:
@@ -16,16 +16,16 @@ window.NOVA_CONFIG = {
   /* Served from the GitHub Release asset, so every download is counted by
    * GitHub (owner view: the Releases page, "N downloads" under the file).
    * The website/downloads/ copy exists only for the offline ZIP. */
-  downloadUrl: "https://github.com/Osafkhanjii/NovaFile/releases/download/v1.8.0/NovaFile-Setup-1.8.0.exe",
-  installerSize: "~2.5 MB",
+  downloadUrl: "https://github.com/Osafkhanjii/NovaFile/releases/download/v1.8.1/NovaFile-Setup-1.8.1.exe",
+  installerSize: "~2.4 MB",
   /* Backup downloads for networks whose firewall blocks GitHub's file
    * server (release-assets.githubusercontent.com) or plain .exe downloads.
    * Both are served by this website itself (downloads/ folder), so they
    * work wherever the site opens.  Update both files on every release. */
-  mirrorUrl: "downloads/NovaFile-Setup-1.8.0.exe",
-  zipUrl: "downloads/NovaFile-Setup-1.8.0.zip",
-  zipSize: "~2.0 MB",
+  mirrorUrl: "downloads/NovaFile-Setup-1.8.1.exe",
+  zipUrl: "downloads/NovaFile-Setup-1.8.1.zip",
+  zipSize: "~1.9 MB",
   /* SHA-256 of that exact file — shown on the Download page so users can
    * verify the installer before running it. Update on every release. */
-  sha256: "cefb25b7c8bd6615c8868c2f470c9317281a4141a15c8efbb70c275c25313369"
+  sha256: "72c9dcc08664ea5e60f56517ad48f5793141860784d899a7732bc6615f58dc81"
 };
