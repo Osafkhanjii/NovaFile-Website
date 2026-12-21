@@ -27,5 +27,5 @@ window.NOVA_CONFIG = {
   zipSize: "~1.9 MB",
   /* SHA-256 of that exact file — shown on the Download page so users can
    * verify the installer before running it. Update on every release. */
-  sha256: "72c9dcc08664ea5e60f56517ad48f5793141860784d899a7732bc6615f58dc81"
+  sha256: "65c01b30cbcf650d1206f34946dc13eb40a09165626dff372da80f268220ed02"
 };
